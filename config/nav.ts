@@ -14,7 +14,7 @@ export const mainNav: NavLink[] = [
 
 /** Path prefixes that count as part of a nav item, besides its own href. */
 const sectionPrefixes: Record<string, string[]> = {
-  "/browse": ["/movie", "/show"],
+  "/browse": ["/movie", "/show", "/watch"],
 };
 
 export function isActiveLink(href: string, pathname: string) {

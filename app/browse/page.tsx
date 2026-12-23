@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { BrowseTabs, BrowseTabsView } from "@/components/browse/browse-tabs";
+import { ContinueWatching } from "@/components/browse/continue-watching";
 import { HeroCarousel } from "@/components/browse/hero-carousel";
 import { MediaSection } from "@/components/browse/media-section";
 import { CtaBanner } from "@/components/marketing/cta-banner";
@@ -29,6 +30,7 @@ export default async function BrowsePage() {
         <ErrorState description="We couldn't load the featured titles. Try again in a minute." />
       )}
       <div className="group/browse mt-(--section-gap) space-y-[60px] md:space-y-(--section-gap)">
+        <ContinueWatching />
         {/* The query string isn't known while prerendering. */}
         <Suspense fallback={<BrowseTabsView active="movies" />}>
           <BrowseTabs />

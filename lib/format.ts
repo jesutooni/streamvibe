@@ -46,3 +46,13 @@ export function excerpt(text: string, limit: number) {
   const end = cut.search(/\s\S*$/);
   return `${cut.slice(0, end > 0 ? end : limit).replace(/[\s,.;:]+$/, "")}…`;
 }
+
+/** Player time: 1:05, 1:02:03. */
+export function formatTime(seconds: number) {
+  const whole = Number.isFinite(seconds) ? Math.max(0, Math.floor(seconds)) : 0;
+  const twoDigits = (value: number) => String(value).padStart(2, "0");
+  const hours = Math.floor(whole / 3600);
+  const minutes = Math.floor((whole % 3600) / 60);
+  const rest = twoDigits(whole % 60);
+  return hours > 0 ? `${hours}:${twoDigits(minutes)}:${rest}` : `${minutes}:${rest}`;
+}

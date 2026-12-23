@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test";
 
 const paths = ["/movie/1", "/show/1"];
 
-for (const width of [390, 768, 1024, 1440, 1920]) {
+for (const width of [320, 390, 768, 1024, 1440, 1920]) {
   test(`detail pages fit the screen at ${width}`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
     for (const path of paths) {

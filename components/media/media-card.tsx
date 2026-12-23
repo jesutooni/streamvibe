@@ -51,7 +51,8 @@ function ReleaseChip({ item }: { item: MediaCardItem }) {
   return (
     <Chip className="mx-auto px-2.5 xl:px-3">
       <span>
-        {item.type === "movie" ? "Released at " : "First aired "}
+        {/* The narrowest phones only have room for the date. */}
+        <span className="max-[359px]:sr-only">{item.type === "movie" ? "Released at " : "First aired "}</span>
         <span className="text-grey-75 xl:hidden">{formatReleaseDate(item.releaseDate!, "short")}</span>
         <span className="text-grey-75 max-xl:hidden">{date}</span>
       </span>

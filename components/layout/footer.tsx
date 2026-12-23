@@ -35,7 +35,7 @@ export function Footer() {
           ))}
           <div>
             <h2 className="text-small-heading font-semibold">Connect With Us</h2>
-            <ul className="mt-4 flex gap-2.5 2xl:mt-6 2xl:gap-3.5">
+            <ul className="mt-4 flex flex-wrap gap-2.5 2xl:mt-6 2xl:gap-3.5">
               {socialLinks.map((link) => (
                 <li key={link.label}>
                   <Link

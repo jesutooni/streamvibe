@@ -70,14 +70,16 @@ export function Carousel({ label, header, slideClassName, children }: CarouselPr
   return (
     <div role="region" aria-roledescription="carousel" aria-label={label}>
       {header(
-        <CarouselControls
-          className="hidden md:flex"
-          label={label}
-          selected={selected}
-          count={count}
-          onPrevious={() => scroll("scrollPrev")}
-          onNext={() => scroll("scrollNext")}
-        />,
+        count > 1 && (
+          <CarouselControls
+            className="hidden md:flex"
+            label={label}
+            selected={selected}
+            count={count}
+            onPrevious={() => scroll("scrollPrev")}
+            onNext={() => scroll("scrollNext")}
+          />
+        ),
       )}
       {/* `relative` clips absolutely positioned descendants, such as sr-only text,
           before Embla loads. On mobile, slides run to the screen edge. The inner padding keeps focus rings from being clipped. */}

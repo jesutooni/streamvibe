@@ -4,6 +4,7 @@ import { Check, Clapperboard, Plus, ThumbsUp } from "lucide-react";
 import Link from "next/link";
 import { PlayIcon } from "@/components/icons";
 import { Button, IconButton } from "@/components/ui/button";
+import { continueWatching, watchPath } from "@/lib/playback/progress";
 import type { MediaSummary } from "@/lib/tmdb/types";
 import { titleKey, useAppStore } from "@/stores/app-store";
 import { useToastStore } from "@/stores/toast";
@@ -25,12 +26,14 @@ export function TitleActions({ title, trailerKey }: TitleActionsProps) {
   const toggleLike = useAppStore((state) => state.toggleLike);
   const showToast = useToastStore((state) => state.show);
 
-  const watchPath = title.type === "movie" ? `/watch/movie/${title.id}` : `/watch/show/${title.id}/1/1`;
+  const progress = useAppStore((state) => state.progress);
+  // A show picks up at the episode being watched.
+  const current = continueWatching(progress).find((item) => titleKey(item.title) === key);
 
   return (
     <div className="flex w-full flex-col items-center justify-center gap-5 md:w-auto md:flex-row">
       <Button size="hero" asChild className="w-full md:w-auto">
-        <Link href={watchPath}>
+        <Link href={watchPath(title, current?.episode)}>
           <PlayIcon />
           Play Now
         </Link>

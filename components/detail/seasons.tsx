@@ -2,8 +2,8 @@
 
 import { ArrowDown, CirclePlay, Clock } from "lucide-react";
 import Link from "next/link";
-import { useState } from "react";
 import { PosterImage } from "@/components/media/poster-image";
+import { WatchedBar } from "@/components/media/watched-bar";
 import {
   Accordion,
   AccordionContent,
@@ -16,13 +16,16 @@ import { EmptyState, ErrorState } from "@/components/ui/state-message";
 import { cn } from "@/lib/cn";
 import { formatRuntime } from "@/lib/format";
 import type { Episode, SeasonSummary } from "@/lib/tmdb/types";
+import { progressKey, watchPath } from "@/lib/playback/progress";
+import { useSeasonEpisodes } from "@/lib/use-season-episodes";
 import { Panel, tagStyle } from "./panel";
 
 const twoDigits = (value: number) => String(value).padStart(2, "0");
 const seasonName = (number: number) => (number === 0 ? "Specials" : `Season ${twoDigits(number)}`);
 
-function EpisodeRow({ episode, href }: { episode: Episode; href: string }) {
+function EpisodeRow({ episode, showId, season }: { episode: Episode; showId: number; season: number }) {
   const { number, title, overview, runtime, stillPath } = episode;
+  const show = { type: "show", id: showId } as const;
   return (
     <li className="group/episode relative flex flex-col gap-4 rounded-control bg-black-08 p-5 md:flex-row md:items-center md:gap-5 md:rounded-none md:border-t md:border-black-15 md:bg-transparent md:px-0 md:py-[30px] 2xl:py-10">
       <div className="flex items-center gap-5 md:contents">
@@ -46,13 +49,14 @@ function EpisodeRow({ episode, href }: { episode: Episode; href: string }) {
           >
             <CirclePlay className="size-7" strokeWidth={1.25} />
           </span>
+          <WatchedBar progressKey={progressKey(show, { season, number })} />
         </div>
       </div>
       <div className="min-w-0 flex-1">
         <div className="flex flex-col-reverse items-start gap-2.5 md:flex-row md:justify-between md:gap-4">
           <h4 className="text-small-heading font-semibold">
             {/* Covers the whole row. */}
-            <Link href={href} prefetch={false} className="after:absolute after:inset-0 after:rounded-control">
+            <Link href={watchPath(show, { season, number })} prefetch={false} className="after:absolute after:inset-0 after:rounded-control">
               <span className="sr-only">Play episode {number}:</span> {title}
             </Link>
           </h4>
@@ -86,8 +90,6 @@ function EpisodeSkeleton() {
   );
 }
 
-type SeasonState = Episode[] | "loading" | "error";
-
 interface SeasonsProps {
   showId: number;
   /** At least one. The first is open on arrival. */
@@ -97,21 +99,8 @@ interface SeasonsProps {
 }
 
 export function Seasons({ showId, seasons, firstEpisodes }: SeasonsProps) {
-  const [loaded, setLoaded] = useState<Record<string, SeasonState>>({
-    [seasons[0].number]: firstEpisodes ?? "error",
-  });
-
-  async function load(season: string) {
-    setLoaded((current) => ({ ...current, [season]: "loading" }));
-    let result: SeasonState = "error";
-    try {
-      const response = await fetch(`/api/episodes?show=${showId}&season=${season}`);
-      if (response.ok) result = (await response.json()) as Episode[];
-    } catch {
-      // Shown as an error below.
-    }
-    setLoaded((current) => ({ ...current, [season]: result }));
-  }
+  const first = seasons[0].number;
+  const { loaded, request, retry } = useSeasonEpisodes(showId, { season: first, episodes: firstEpisodes });
 
   return (
     <Panel aria-labelledby="seasons-title" className="p-5 xl:p-[30px] 2xl:p-10">
@@ -121,9 +110,9 @@ export function Seasons({ showId, seasons, firstEpisodes }: SeasonsProps) {
       <Accordion
         type="single"
         collapsible
-        defaultValue={String(seasons[0].number)}
+        defaultValue={String(first)}
         onValueChange={(season) => {
-          if (season && loaded[season] === undefined) void load(season);
+          if (season) request(Number(season));
         }}
         className="mt-5 space-y-4 xl:mt-[30px] 2xl:space-y-5"
       >
@@ -162,7 +151,7 @@ export function Seasons({ showId, seasons, firstEpisodes }: SeasonsProps) {
                   )}
                   {state === "error" && (
                     <div className="pb-5">
-                      <ErrorState description="We couldn't load these episodes." onRetry={() => void load(String(number))} />
+                      <ErrorState description="We couldn't load these episodes." onRetry={() => retry(number)} />
                     </div>
                   )}
                   {Array.isArray(state) &&
@@ -172,7 +161,8 @@ export function Seasons({ showId, seasons, firstEpisodes }: SeasonsProps) {
                           <EpisodeRow
                             key={episode.id}
                             episode={episode}
-                            href={`/watch/show/${showId}/${number}/${episode.number}`}
+                            showId={showId}
+                            season={number}
                           />
                         ))}
                       </ol>

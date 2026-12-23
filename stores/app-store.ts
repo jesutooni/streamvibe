@@ -1,15 +1,24 @@
 import { create } from "zustand";
 import { createJSONStorage, persist, type StateStorage } from "zustand/middleware";
 import { plans, type BillingPeriod, type PlanId } from "@/config/plans";
-import { isMediaType, type MediaSummary, type MediaType } from "@/lib/tmdb/types";
+import {
+  COMPLETE_AT,
+  type EpisodeRef,
+  MIN_SAVED_SECONDS,
+  type PlayTarget,
+  type Progress,
+  progressKey,
+  type SavedTitle,
+  titleKey,
+} from "@/lib/playback/progress";
+import { isMediaType } from "@/lib/tmdb/types";
+
+export { titleKey, type SavedTitle };
 
 export interface SelectedPlan {
   id: PlanId;
   period: BillingPeriod;
 }
-
-/** Enough to draw a card without a request. */
-export type SavedTitle = Pick<MediaSummary, "type" | "id" | "title" | "posterPath">;
 
 /** A review written in this browser. It is never sent anywhere. */
 export interface LocalReview {
@@ -34,6 +43,8 @@ interface PersistedState {
   likes: string[];
   /** Newest first, for every title. */
   reviews: LocalReview[];
+  /** Keys from `progressKey`. */
+  progress: Record<string, Progress>;
 }
 
 interface AppState extends PersistedState {
@@ -46,14 +57,12 @@ interface AppState extends PersistedState {
   toggleLike: (title: Pick<SavedTitle, "type" | "id">) => void;
   addReview: (review: Omit<LocalReview, "id" | "date">) => void;
   deleteReview: (id: string) => void;
+  saveProgress: (target: PlayTarget, time: number, duration: number) => void;
+  /** Forgets every episode of a show. */
+  clearProgress: (title: Pick<SavedTitle, "type" | "id">) => void;
 }
 
 export const STORAGE_KEY = "streamvibe";
-
-/** Movie and show ids overlap on TMDB, so the type is part of the key. */
-export function titleKey({ type, id }: { type: MediaType; id: number }) {
-  return `${type}:${id}`;
-}
 
 /** Storage can be blocked or full. The app keeps working, it just won't remember. */
 const safeStorage: StateStorage = {
@@ -89,14 +98,59 @@ export function parsePlan(value: unknown): SelectedPlan | null {
   return { id: known.id, period: value.period };
 }
 
+const stringOrNull = (value: unknown) => (typeof value === "string" ? value : null);
+const isCount = (value: unknown): value is number => Number.isInteger(value) && (value as number) >= 0;
+
+function parseTitle(value: unknown): SavedTitle | null {
+  if (!isRecord(value)) return null;
+  const { type, id, title, posterPath } = value;
+  if (!isMediaType(type) || !isCount(id) || typeof title !== "string") return null;
+  return { type, id, title, posterPath: stringOrNull(posterPath) };
+}
+
 export function parseWatchlist(value: unknown): SavedTitle[] {
-  if (!Array.isArray(value)) return [];
-  return value.flatMap((entry: unknown) => {
+  return Array.isArray(value) ? value.flatMap((entry) => parseTitle(entry) ?? []) : [];
+}
+
+function parseEpisode(value: unknown): EpisodeRef | null {
+  if (!isRecord(value)) return null;
+  const { season, number, title, stillPath } = value;
+  if (!isCount(season) || !isCount(number) || typeof title !== "string") return null;
+  return { season, number, title, stillPath: stringOrNull(stillPath) };
+}
+
+/** Keeps saved data small. The oldest entries go first. */
+const MAX_PROGRESS = 200;
+
+function trimProgress(progress: Record<string, Progress>) {
+  const entries = Object.entries(progress);
+  if (entries.length <= MAX_PROGRESS) return progress;
+  return Object.fromEntries(entries.sort(([, a], [, b]) => b.updatedAt - a.updatedAt).slice(0, MAX_PROGRESS));
+}
+
+export function parseProgress(value: unknown): Record<string, Progress> {
+  if (!isRecord(value)) return {};
+  const entries = Object.values(value).flatMap((entry) => {
     if (!isRecord(entry)) return [];
-    const { type, id, title, posterPath } = entry;
-    if (!isMediaType(type) || !Number.isInteger(id) || typeof title !== "string") return [];
-    return { type, id: id as number, title, posterPath: typeof posterPath === "string" ? posterPath : null };
+    const title = parseTitle(entry.title);
+    const episode = parseEpisode(entry.episode);
+    const { time, duration, completed, updatedAt } = entry;
+    if (!title || (title.type === "show") !== (episode !== null)) return [];
+    if (!Number.isFinite(time) || !Number.isFinite(duration) || !Number.isFinite(updatedAt)) return [];
+    if ((time as number) < 0 || (duration as number) <= 0 || (time as number) > (duration as number)) return [];
+    const progress: Progress = {
+      title,
+      episode,
+      next: parseEpisode(entry.next),
+      backdropPath: stringOrNull(entry.backdropPath),
+      time: time as number,
+      duration: duration as number,
+      completed: completed === true,
+      updatedAt: updatedAt as number,
+    };
+    return [[progressKey(title, episode), progress] as const];
   });
+  return trimProgress(Object.fromEntries(entries));
 }
 
 function isTitleKey(value: unknown): value is string {
@@ -126,6 +180,7 @@ export const useAppStore = create<AppState>()(
       watchlist: [],
       likes: [],
       reviews: [],
+      progress: {},
       billingPeriod: "monthly",
       setBillingPeriod: (billingPeriod) => set({ billingPeriod }),
       selectPlan: (plan) => set({ plan, billingPeriod: plan.period }),
@@ -149,12 +204,38 @@ export const useAppStore = create<AppState>()(
           return { reviews: [{ ...review, id, date: now.toISOString().slice(0, 10) }, ...reviews] };
         }),
       deleteReview: (id) => set(({ reviews }) => ({ reviews: reviews.filter((review) => review.id !== id) })),
+      saveProgress: ({ title, backdropPath, episode, next }, time, duration) => {
+        if (!(duration > 0) || time < MIN_SAVED_SECONDS) return;
+        const entry: Progress = {
+          title,
+          backdropPath,
+          episode,
+          next,
+          time: Math.min(time, duration),
+          duration,
+          completed: time / duration >= COMPLETE_AT,
+          updatedAt: Date.now(),
+        };
+        set(({ progress }) => ({ progress: trimProgress({ ...progress, [progressKey(title, episode)]: entry }) }));
+      },
+      clearProgress: (title) =>
+        set(({ progress }) => ({
+          progress: Object.fromEntries(
+            Object.entries(progress).filter(([, entry]) => titleKey(entry.title) !== titleKey(title)),
+          ),
+        })),
     }),
     {
       name: STORAGE_KEY,
       version: 1,
       storage: createJSONStorage(() => safeStorage),
-      partialize: ({ plan, watchlist, likes, reviews }): PersistedState => ({ plan, watchlist, likes, reviews }),
+      partialize: ({ plan, watchlist, likes, reviews, progress }): PersistedState => ({
+        plan,
+        watchlist,
+        likes,
+        reviews,
+        progress,
+      }),
       // Nothing to convert yet. `merge` checks every field, whatever the version.
       migrate: (saved) => saved as PersistedState,
       merge: (saved, current) => {
@@ -166,6 +247,7 @@ export const useAppStore = create<AppState>()(
           watchlist: parseWatchlist(data.watchlist),
           likes: parseLikes(data.likes),
           reviews: parseReviews(data.reviews),
+          progress: parseProgress(data.progress),
           billingPeriod: plan?.period ?? current.billingPeriod,
         };
       },
