@@ -102,7 +102,6 @@ function SkipAmount() {
 interface PlayerProps {
   film: DemoFilm;
   target: PlayTarget;
-  /** Set for shows. */
   episodeList: EpisodeList | null;
 }
 

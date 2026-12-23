@@ -9,7 +9,6 @@ export interface EpisodeRef {
   stillPath: string | null;
 }
 
-/** What the player is showing, with enough detail to draw a card later. */
 export interface PlayTarget {
   title: SavedTitle;
   backdropPath: string | null;

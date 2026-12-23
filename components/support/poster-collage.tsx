@@ -2,7 +2,6 @@ import { PosterImage } from "@/components/media/poster-image";
 
 const TILES = 16;
 
-/** Four rows of four posters, cropped at every edge like the design. */
 export function PosterCollage({ posters }: { posters: string[] }) {
   return (
     <div

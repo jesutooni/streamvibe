@@ -18,7 +18,6 @@ interface ReviewsProps {
   reviews: Review[];
 }
 
-/** Reviews written in this browser, then TMDB's. */
 export function Reviews({ title, reviews }: ReviewsProps) {
   const key = titleKey(title);
   const allLocal = useAppStore((state) => state.reviews);

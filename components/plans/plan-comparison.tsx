@@ -109,7 +109,6 @@ function ComparisonTabs({ period }: { period: BillingPeriod }) {
   );
 }
 
-/** Follows the Monthly and Yearly tabs above it. */
 export function PlanComparison() {
   const period = useAppStore((state) => state.billingPeriod);
   return (

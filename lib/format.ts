@@ -32,12 +32,10 @@ export function formatSeasons(count: number) {
 
 const wholeNumber = new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 });
 
-/** Naira, without kobo: ₦1,200. */
 export function formatPrice(amount: number) {
   return `₦${wholeNumber.format(amount)}`;
 }
 
-/** One decimal at most: 4, 4.3. */
 export function formatRating(value: number) {
   return String(Math.round(value * 10) / 10);
 }
@@ -50,7 +48,6 @@ export function excerpt(text: string, limit: number) {
   return `${cut.slice(0, end > 0 ? end : limit).replace(/[\s,.;:]+$/, "")}…`;
 }
 
-/** Player time: 1:05, 1:02:03. */
 export function formatTime(seconds: number) {
   const whole = Number.isFinite(seconds) ? Math.max(0, Math.floor(seconds)) : 0;
   const twoDigits = (value: number) => String(value).padStart(2, "0");

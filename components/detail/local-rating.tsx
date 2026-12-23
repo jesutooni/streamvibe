@@ -4,7 +4,6 @@ import type { MediaSummary } from "@/lib/tmdb/types";
 import { titleKey, useAppStore } from "@/stores/app-store";
 import { RatingBox } from "./rating-box";
 
-/** Average of the reviews written in this browser. */
 export function LocalRating({ title }: { title: Pick<MediaSummary, "type" | "id"> }) {
   const key = titleKey(title);
   const average = useAppStore(({ reviews }) => {

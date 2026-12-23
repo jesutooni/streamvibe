@@ -47,7 +47,6 @@ import type {
 
 const apiType = { movie: "movie", show: "tv" } as const;
 
-/** YYYY-MM-DD, `daysAgo` days before now. */
 function isoDate(daysAgo = 0) {
   return new Date(Date.now() - daysAgo * 86_400_000).toISOString().slice(0, 10);
 }
@@ -74,7 +73,6 @@ export async function getWallPosters() {
   return interleavePosters(movies.ok ? movies.data : [], shows.ok ? shows.data : []);
 }
 
-/** Titles for the Browse hero, alternating movies and shows. */
 export async function getFeatured(count = 4): Promise<Result<FeaturedTitle[]>> {
   "use cache";
   if (!hasTmdbToken()) {
@@ -131,7 +129,6 @@ function rowRequest(type: MediaType, kind: RowKind) {
   });
 }
 
-/** A Browse row, with length and season count wherever the card shows them. */
 export async function getRow(type: MediaType, kind: RowKind, count: number): Promise<Result<MediaCardItem[]>> {
   "use cache";
   if (!hasTmdbToken()) {
@@ -192,7 +189,6 @@ function discover(type: MediaType, genreId: number, sort: GenreSort, page = 1) {
   });
 }
 
-/** Genres with four posters each, for the category cards. */
 export async function getGenresWithPosters(
   type: MediaType,
   sort: GenreSort = "popular",
@@ -286,7 +282,6 @@ function withOrigins(people: CrewMember[]) {
 
 const creditsField = { movie: "credits", show: "aggregate_credits" };
 
-/** Everything on a movie or show page. */
 export async function getTitle(type: MediaType, id: number): Promise<Result<TitleDetails>> {
   "use cache";
   if (!hasTmdbToken()) {

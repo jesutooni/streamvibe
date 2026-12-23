@@ -8,7 +8,6 @@ import type { MediaType } from "@/lib/tmdb/types";
 
 const PREBUILT = 10;
 
-/** Loads the title in the URL. Anything TMDB doesn't know is a 404. */
 export async function resolveTitle(type: MediaType, rawId: string) {
   const id = parseInteger(rawId, { max: MAX_ID });
   // `007` would be a second address for the same title.
@@ -18,7 +17,6 @@ export async function resolveTitle(type: MediaType, rawId: string) {
   return title;
 }
 
-/** This week's most popular titles are built ahead of time. The rest on first visit. */
 export async function popularTitleParams(type: MediaType) {
   const trending = await getTrending(type);
   const ids = trending.ok ? trending.data.slice(0, PREBUILT).map(({ id }) => ({ id: String(id) })) : [];

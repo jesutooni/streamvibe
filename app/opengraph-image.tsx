@@ -10,7 +10,6 @@ export const contentType = "image/png";
 // Read while building, so the image is made once.
 const logo = await readFile(join(process.cwd(), "public/brand/logo.svg"), "base64");
 
-/** Share image for pages without a backdrop of their own. */
 export default function OpenGraphImage() {
   return new ImageResponse(
     (

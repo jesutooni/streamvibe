@@ -1,4 +1,3 @@
-/** Returns a function that runs tasks, at most `limit` at a time. */
 export function createLimiter(limit: number) {
   const waiting: (() => void)[] = [];
   let active = 0;

@@ -3,7 +3,6 @@
 import { Button } from "@/components/ui/button";
 import "./globals.css";
 
-/** Last resort, when the layout itself crashes. It replaces the whole document, navbar included. */
 export default function GlobalError({ retry }: { error: unknown; retry: () => void }) {
   return (
     <html lang="en">

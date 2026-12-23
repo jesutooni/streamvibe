@@ -152,12 +152,10 @@
   margin-inline: auto;
 }
 
-/* Space above the heading on pages without a hero. */
 @utility pt-page-top {
   padding-top: calc(var(--nav-height) + clamp(40px, 17.7px + 5.714vw, 100px));
 }
 
-/* Darkens the poster wall at the top, for the navbar, and dissolves it below. */
 @utility hero-fade {
   background: linear-gradient(
     180deg,
@@ -170,7 +168,6 @@
   );
 }
 
-/* Browse hero: keeps the text readable, then blends the image into the page. */
 @utility featured-fade {
   background: linear-gradient(
     180deg,

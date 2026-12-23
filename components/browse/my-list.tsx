@@ -7,7 +7,6 @@ import { titleKey, useAppStore } from "@/stores/app-store";
 import { useToastStore } from "@/stores/toast";
 import { focusAfterRemoval, SavedRow } from "./saved-row";
 
-/** Only appears once something has been saved. */
 export function MyList() {
   const watchlist = useAppStore((state) => state.watchlist);
   const toggleWatchlist = useAppStore((state) => state.toggleWatchlist);

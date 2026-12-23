@@ -5,7 +5,6 @@ import { PosterImage } from "./poster-image";
 
 interface TitleCardProps {
   title: SavedTitle & { releaseDate?: string | null };
-  /** A button beside the name, such as "remove". */
   action?: ReactNode;
 }
 

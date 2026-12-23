@@ -42,7 +42,6 @@ export interface PlanFeature {
   wide?: boolean;
 }
 
-/** The comparison table, below its price row. */
 export const planFeatures: PlanFeature[] = [
   {
     label: "Content",

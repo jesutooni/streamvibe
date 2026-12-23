@@ -19,7 +19,6 @@ interface PlansSectionProps {
   headingLevel?: "h1" | "h2";
 }
 
-/** Plan cards with their billing tabs and confirmation. Used on Home and Subscriptions. */
 export function PlansSection({ id, headingLevel }: PlansSectionProps) {
   const { plan: selected, billingPeriod, setBillingPeriod, selectPlan, cancelPlan } = useAppStore();
   const showToast = useToastStore((state) => state.show);

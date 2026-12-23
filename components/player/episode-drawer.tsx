@@ -18,7 +18,6 @@ import { PlayerButton } from "./player-button";
 export interface EpisodeList {
   showId: number;
   seasons: SeasonSummary[];
-  /** Episodes of the season being watched. */
   episodes: Episode[];
 }
 

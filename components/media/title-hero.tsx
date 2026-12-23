@@ -4,7 +4,6 @@ import { tmdbImage } from "@/lib/tmdb/image";
 import { cn } from "@/lib/cn";
 import { TitleActions } from "./title-actions";
 
-/** The box around `TitleHero`. */
 export const heroFrame =
   "relative isolate flex h-[468px] w-full shrink-0 flex-col justify-end md:h-[560px] xl:h-[709px] 2xl:h-[835px]";
 
@@ -16,7 +15,6 @@ interface TitleHeroProps {
   className?: string;
 }
 
-/** Backdrop, name, overview and actions. Shared by the Browse slides and detail pages. */
 export function TitleHero({ title, as: Heading, preload, className }: TitleHeroProps) {
   return (
     <>

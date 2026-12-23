@@ -103,7 +103,6 @@ function SearchPanel({ onNavigate }: { onNavigate: () => void }) {
 }
 
 interface SearchDialogProps {
-  /** The button that opens it. */
   children: ReactNode;
   /** Also close whatever the dialog was opened from. */
   onNavigate?: () => void;

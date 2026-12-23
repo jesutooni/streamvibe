@@ -8,7 +8,6 @@ export interface DemoFilm {
   licence: string;
   licenceUrl: string;
   website: string;
-  /** HLS playlist. */
   streamUrl: string;
 }
 

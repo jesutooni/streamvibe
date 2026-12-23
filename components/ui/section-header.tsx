@@ -7,7 +7,6 @@ interface SectionHeaderProps {
   description?: ReactNode;
   action?: ReactNode;
   as?: "h1" | "h2" | "h3";
-  /** `page` is the larger heading size. */
   size?: "section" | "page";
   id?: string;
   className?: string;

@@ -18,6 +18,5 @@ export function PanelTitle({ children, id }: { children: ReactNode; id: string }
   );
 }
 
-/** Small bordered label, such as a language or an episode length. */
 export const tagStyle =
   "inline-flex items-center gap-1 rounded-control border border-black-15 bg-black-08 px-3 py-1.5 text-label font-medium whitespace-nowrap";

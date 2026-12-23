@@ -4,7 +4,6 @@ export function isMediaType(value: unknown): value is MediaType {
   return value === "movie" || value === "show";
 }
 
-/** A title as shown in rows and grids. */
 export interface MediaSummary {
   type: MediaType;
   id: number;
@@ -25,7 +24,6 @@ export interface CardDetails {
 
 export type MediaCardItem = MediaSummary & CardDetails;
 
-/** A title with everything the Browse hero needs. */
 export interface FeaturedTitle extends MediaSummary {
   overview: string;
   backdropPath: string;
@@ -87,7 +85,6 @@ export interface Episode {
   stillPath: string | null;
 }
 
-/** Everything on a detail page. */
 export interface TitleDetails extends MediaSummary {
   overview: string;
   backdropPath: string | null;

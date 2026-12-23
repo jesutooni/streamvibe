@@ -11,7 +11,6 @@ export interface GenreParams {
 
 export const typeLabel: Record<MediaType, string> = { movie: "Movies", show: "Shows" };
 
-/** Checks the URL against TMDB's genre list. Unknown types and genres are a 404. */
 export async function resolveGenre({ type, genre }: GenreParams): Promise<Result<{ type: MediaType; genre: Genre }>> {
   if (!isMediaType(type)) notFound();
   const genres = await getGenres(type);
@@ -21,7 +20,6 @@ export async function resolveGenre({ type, genre }: GenreParams): Promise<Result
   return { ok: true, data: { type, genre: match } };
 }
 
-/** Every genre of both types, for generateStaticParams. */
 export async function allGenreParams(): Promise<GenreParams[]> {
   const [movies, shows] = await Promise.all([getGenres("movie"), getGenres("show")]);
   const params = [

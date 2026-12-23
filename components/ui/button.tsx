@@ -15,7 +15,6 @@ const sizes = {
 interface ButtonProps extends ComponentProps<"button"> {
   variant?: keyof typeof variants;
   size?: keyof typeof sizes;
-  /** Render the child element (usually a Link) with button styles. */
   asChild?: boolean;
 }
 
@@ -45,7 +44,6 @@ export function Button({
 
 interface IconButtonProps extends Omit<ComponentProps<"button">, "aria-label" | "aria-pressed"> {
   label: string;
-  /** Set for toggles such as watchlist and like. */
   pressed?: boolean;
 }
 

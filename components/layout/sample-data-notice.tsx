@@ -1,6 +1,5 @@
 import { hasTmdbToken } from "@/lib/tmdb/client";
 
-/** Development only. Explains why every title looks made up. */
 export function SampleDataNotice() {
   if (process.env.NODE_ENV === "production" || hasTmdbToken()) return null;
   return (

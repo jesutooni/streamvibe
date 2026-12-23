@@ -6,11 +6,9 @@ interface MessagePageProps {
   eyebrow?: string;
   title: string;
   children: ReactNode;
-  /** Shown before the Home link. */
   action?: ReactNode;
 }
 
-/** Short centred page, used by the 404, error and demo pages. */
 export function MessagePage({ eyebrow, title, children, action }: MessagePageProps) {
   return (
     <div className="container-page flex min-h-[70dvh] flex-col items-center justify-center pt-(--nav-height) text-center">

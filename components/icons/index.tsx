@@ -19,7 +19,6 @@ export function PlayIcon(props: IconProps) {
   );
 }
 
-/** Three lines, the lower two shorter and right aligned, as in the mobile design. */
 export function MenuIcon(props: IconProps) {
   return (
     <Icon fill="none" stroke="currentColor" strokeWidth={1.75} strokeLinecap="round" {...props}>

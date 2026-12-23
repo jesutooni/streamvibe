@@ -11,7 +11,6 @@ export function ProgressLine({ fraction }: { fraction: number }) {
   );
 }
 
-/** Shows how much was watched, over the bottom of an image. Nothing if it wasn't started. */
 export function WatchedBar({ progressKey }: { progressKey: string }) {
   const saved = useAppStore((state) => state.progress[progressKey]);
   if (!saved) return null;

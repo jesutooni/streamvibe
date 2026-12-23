@@ -62,7 +62,6 @@ function ContinueCard({ item, onRemove }: { item: ContinueItem; onRemove: () => 
   );
 }
 
-/** Only appears once something has been started. */
 export function ContinueWatching() {
   const progress = useAppStore((state) => state.progress);
   const clearProgress = useAppStore((state) => state.clearProgress);

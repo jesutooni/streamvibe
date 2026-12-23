@@ -17,7 +17,6 @@ interface TitleActionsProps {
 
 const iconStyle = "size-12 bg-black-06 2xl:size-14";
 
-/** Play, My List, like and trailer. Shared by the Browse and detail heroes. */
 export function TitleActions({ title, trailerKey }: TitleActionsProps) {
   const key = titleKey(title);
   const saved = useAppStore((state) => state.watchlist.some((entry) => titleKey(entry) === key));

@@ -20,7 +20,6 @@ export interface SelectedPlan {
   period: BillingPeriod;
 }
 
-/** A review written in this browser. It is never sent anywhere. */
 export interface LocalReview {
   id: string;
   /** From `titleKey`. */

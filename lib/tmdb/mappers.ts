@@ -56,7 +56,6 @@ export function toCardDetails(type: MediaType, details: TmdbDetails): CardDetail
   };
 }
 
-/** Prefers an official YouTube trailer. */
 export function pickTrailer(videos: TmdbVideo[]): string | null {
   const trailers = videos.filter(
     ({ site, type, key }) => site === "YouTube" && type === "Trailer" && /^[\w-]+$/.test(key),
@@ -106,7 +105,6 @@ export function interleave<A, B>(first: A[], second: B[]): (A | B)[] {
   ]).flat();
 }
 
-/** Alternates between two lists and drops missing or repeated posters. */
 export function interleavePosters(first: MediaSummary[], second: MediaSummary[]): string[] {
   return [...new Set(interleave(first, second).flatMap(({ posterPath }) => posterPath ?? []))];
 }

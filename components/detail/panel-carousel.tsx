@@ -17,13 +17,11 @@ interface PanelCarouselProps {
   dots?: boolean;
   /** Pages to assume until the slides are measured. */
   initialPages: number;
-  /** Gap between slides, plus any other list classes. */
   listClassName: string;
   slideClassName: string;
   children: ReactNode;
 }
 
-/** The round-button carousel used inside detail panels. */
 export function PanelCarousel({
   label,
   title,

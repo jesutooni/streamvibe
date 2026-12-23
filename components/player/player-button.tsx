@@ -3,7 +3,6 @@ import { cn } from "@/lib/cn";
 
 interface PlayerButtonProps extends Omit<ComponentProps<"button">, "aria-label"> {
   label: string;
-  /** Shown in the tooltip. */
   shortcut?: string;
 }
 

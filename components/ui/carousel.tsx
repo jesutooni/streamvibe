@@ -45,11 +45,9 @@ const THUMB = 20;
 const TRACK = 79;
 
 interface CarouselProps {
-  /** Names the region and its controls. */
   label: string;
   /** Receives the desktop controls, so a header can place them. */
   header: (controls: ReactNode) => ReactNode;
-  /** Width classes for each slide. */
   slideClassName: string;
   children: ReactNode;
 }

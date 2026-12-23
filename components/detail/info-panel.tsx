@@ -42,7 +42,6 @@ function People({ people }: { people: CrewMember[] }) {
   );
 }
 
-/** Facts beside the main column. TMDB can lack any of them, so each block is optional. */
 export function InfoPanel({ title, className }: { title: TitleDetails; className?: string }) {
   const { type, releaseDate, languages, genres, makers, composers, voteCount, voteAverage } = title;
   return (
