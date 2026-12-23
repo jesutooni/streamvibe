@@ -23,25 +23,11 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { devices } from "@/config/devices";
 import { faqs } from "@/config/faqs";
 import { plans, type BillingPeriod } from "@/config/plans";
+import { interleavePosters } from "@/lib/tmdb/mappers";
+import type { MediaSummary } from "@/lib/tmdb/types";
 import { useToastStore } from "@/stores/toast";
-import samples from "./sample-titles.json";
 
-// Titles and posters are a TMDB snapshot. Runtimes and season counts are
-// placeholders, because list endpoints don't include them.
-const movies: MediaCardItem[] = samples.movies.map((movie, index) => ({
-  ...movie,
-  type: "movie",
-  runtime: 90 + index * 7,
-}));
-const shows: MediaCardItem[] = samples.shows.map((show, index) => ({
-  ...show,
-  type: "show",
-  runtime: 45,
-  seasonCount: (index % 5) + 1,
-}));
-const posters = [...movies, ...shows].map((item) => item.posterPath);
 const genres = ["Action", "Adventure", "Comedy", "Drama", "Horror", "Mystery", "Romance", "Thriller"];
-const genrePosters = (index: number) => [0, 1, 2, 3].map((offset) => posters[(index * 3 + offset) % posters.length]);
 
 const swatches: Record<string, string[]> = {
   red: ["45", "50", "55", "60", "80", "90", "95", "99"],
@@ -69,7 +55,22 @@ function Block({ title, children }: { title: string; children: ReactNode }) {
   );
 }
 
-export function Styleguide() {
+interface StyleguideProps {
+  movies: MediaSummary[];
+  shows: MediaSummary[];
+}
+
+export function Styleguide(props: StyleguideProps) {
+  // List endpoints don't include runtimes or season counts, so these are placeholders.
+  const movies: MediaCardItem[] = props.movies.map((movie, index) => ({ ...movie, runtime: 90 + index * 7 }));
+  const shows: MediaCardItem[] = props.shows.map((show, index) => ({
+    ...show,
+    runtime: 45,
+    seasonCount: (index % 5) + 1,
+  }));
+  const posters = interleavePosters(movies, shows);
+  const genrePosters = (index: number) => posters.slice(index * 4, index * 4 + 4);
+
   const [liked, setLiked] = useState(false);
   const [saved, setSaved] = useState(true);
   const [period, setPeriod] = useState<BillingPeriod>("monthly");
@@ -203,7 +204,7 @@ export function Styleguide() {
 
       <CarouselSection title="Popular Top 10 In Genres" slides="top10">
         {genres.map((name, index) => (
-          <GenreCard key={name} name={name} href="/browse" posters={genrePosters(index + 2)} top10 />
+          <GenreCard key={name} name={name} href="/browse" posters={genrePosters(index)} top10 />
         ))}
       </CarouselSection>
 
@@ -273,7 +274,7 @@ export function Styleguide() {
                 key={plan.id}
                 plan={plan}
                 period={value}
-                current={plan.id === "standard" && value === "yearly"}
+                current={plan.id === "standard" ? "yearly" : undefined}
                 onSelect={(selected) => showToast({ title: `${selected.name} selected` })}
               />
             ))}

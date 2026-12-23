@@ -79,6 +79,7 @@
   --gutter: 16px;
   --section-gap: clamp(80px, 65.1px + 3.81vw, 120px);
   --heading-gap: clamp(40px, 32.6px + 1.905vw, 60px);
+  --hero-gap: clamp(100px, 81.4px + 4.762vw, 150px);
   --nav-height: 102px;
 }
 
@@ -109,6 +110,7 @@
     --gutter: clamp(80px, -166px + 17.083vw, 162px);
     --section-gap: clamp(120px, 30px + 6.25vw, 150px);
     --heading-gap: clamp(60px, 4.167vw, 80px);
+    --hero-gap: clamp(150px, 10.417vw, 200px);
   }
 }
 
@@ -148,6 +150,19 @@
 @utility container-page {
   width: min(100% - 2 * var(--gutter), 1596px);
   margin-inline: auto;
+}
+
+/* Darkens the poster wall at the top, for the navbar, and dissolves it below. */
+@utility hero-fade {
+  background: linear-gradient(
+    180deg,
+    rgb(20 20 20 / 0.94),
+    rgb(20 20 20 / 0.7) 22%,
+    rgb(20 20 20 / 0.52) 34%,
+    rgb(20 20 20 / 0.55) 54%,
+    rgb(20 20 20 / 0.86) 72%,
+    var(--color-black-08) 84%
+  );
 }
 
 @utility faq-divider {

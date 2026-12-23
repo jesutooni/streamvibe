@@ -3,6 +3,10 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
+  cacheLife: {
+    // Retry a failed TMDB call after a minute.
+    failure: { stale: 300, revalidate: 60, expire: 600 },
+  },
   images: {
     loader: "custom",
     loaderFile: "./lib/tmdb/image.ts",

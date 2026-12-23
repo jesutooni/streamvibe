@@ -3,6 +3,8 @@ import { Manrope } from "next/font/google";
 import type { ReactNode } from "react";
 import { Footer } from "@/components/layout/footer";
 import { Navbar } from "@/components/layout/navbar";
+import { SampleDataNotice } from "@/components/layout/sample-data-notice";
+import { StoreHydration } from "@/components/layout/store-hydration";
 import { Toaster } from "@/components/ui/toaster";
 import { site } from "@/config/site";
 import "./globals.css";
@@ -32,6 +34,8 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         </main>
         <Footer />
         <Toaster />
+        <SampleDataNotice />
+        <StoreHydration />
       </body>
     </html>
   );

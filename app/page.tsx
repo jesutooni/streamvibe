@@ -1,19 +1,29 @@
-import Link from "next/link";
-import { Button } from "@/components/ui/button";
-import { PlayIcon } from "@/components/icons";
+import { FaqSection } from "@/components/faq/faq-section";
+import { Categories } from "@/components/home/categories";
+import { HomeHero } from "@/components/home/hero";
+import { CtaBanner } from "@/components/marketing/cta-banner";
+import { DevicesSection } from "@/components/marketing/devices-section";
+import { PlansSection } from "@/components/plans/plans-section";
+import { interleavePosters } from "@/lib/tmdb/mappers";
+import { getTrending } from "@/lib/tmdb/queries";
 
-/** Placeholder. Phase 2 builds the real Home page. */
-export default function HomePage() {
+export default async function HomePage() {
+  const [movies, shows] = await Promise.all([getTrending("movie"), getTrending("show")]);
+  // Posters are decoration here, so a failed request just means fewer of them.
+  const posters = interleavePosters(movies.ok ? movies.data : [], shows.ok ? shows.data : []);
+
   return (
-    <div className="container-page flex min-h-[80dvh] flex-col items-center justify-center pt-(--nav-height) text-center">
-      <h1 className="text-hero font-bold">The Best Streaming Experience</h1>
-      <p className="mt-3 mb-8 text-body text-grey-60">The Home page arrives in Phase 2.</p>
-      <Button size="hero" asChild>
-        <Link href="/browse">
-          <PlayIcon />
-          Start Watching Now
-        </Link>
-      </Button>
-    </div>
+    <>
+      <HomeHero posters={posters} />
+      <div className="container-page mt-(--hero-gap) space-y-(--section-gap)">
+        <div id="categories">
+          <Categories />
+        </div>
+        <DevicesSection />
+        <FaqSection />
+        <PlansSection id="pricing" />
+        <CtaBanner posters={posters} />
+      </div>
+    </>
   );
 }

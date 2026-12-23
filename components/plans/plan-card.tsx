@@ -4,11 +4,14 @@ import { Button } from "@/components/ui/button";
 import type { BillingPeriod, Plan } from "@/config/plans";
 import { formatPrice } from "@/lib/format";
 
+export type PlanIntent = "trial" | "choose" | "cancel";
+
 interface PlanCardProps {
   plan: Plan;
   period: BillingPeriod;
-  current?: boolean;
-  onSelect: (plan: Plan, intent: "trial" | "choose") => void;
+  /** Billing period of the saved choice, if it is this plan. */
+  current?: BillingPeriod;
+  onSelect: (plan: Plan, intent: PlanIntent) => void;
 }
 
 export function PlanCard({ plan, period, current, onSelect }: PlanCardProps) {
@@ -17,7 +20,9 @@ export function PlanCard({ plan, period, current, onSelect }: PlanCardProps) {
       <div className="flex items-center justify-between gap-3">
         <h3 className="text-card font-semibold">{plan.name}</h3>
         {current && (
-          <span className="rounded-full bg-red-45 px-3 py-1 text-xs font-semibold">Current plan</span>
+          <span className="rounded-full bg-red-45 px-3 py-1 text-xs font-semibold whitespace-nowrap">
+            Current plan{current !== period && ` (${current})`}
+          </span>
         )}
       </div>
       <p className="mt-2.5 text-body text-grey-60 2xl:mt-4">{plan.description}</p>
@@ -25,23 +30,34 @@ export function PlanCard({ plan, period, current, onSelect }: PlanCardProps) {
         <span className="text-section font-semibold">{formatPrice(plan.price[period])}</span>
         <span className="ml-1 text-body text-grey-60">/{period === "monthly" ? "month" : "year"}</span>
       </p>
-      <div className="mt-auto grid grid-cols-2 gap-3 2xl:gap-5">
+      {current === period ? (
         <Button
           variant="secondary"
-          className="px-2"
-          aria-label={`Start Free Trial, ${plan.name}`}
-          onClick={() => onSelect(plan, "trial")}
+          className="mt-auto"
+          aria-label={`Cancel Plan, ${plan.name}`}
+          onClick={() => onSelect(plan, "cancel")}
         >
-          Start Free Trial
+          Cancel Plan
         </Button>
-        <Button
-          className="px-2"
-          aria-label={`Choose Plan, ${plan.name}`}
-          onClick={() => onSelect(plan, "choose")}
-        >
-          Choose Plan
-        </Button>
-      </div>
+      ) : (
+        <div className="mt-auto grid grid-cols-2 gap-3 2xl:gap-5">
+          <Button
+            variant="secondary"
+            className="px-2"
+            aria-label={`Start Free Trial, ${plan.name}`}
+            onClick={() => onSelect(plan, "trial")}
+          >
+            Start Free Trial
+          </Button>
+          <Button
+            className="px-2"
+            aria-label={`Choose Plan, ${plan.name}`}
+            onClick={() => onSelect(plan, "choose")}
+          >
+            Choose Plan
+          </Button>
+        </div>
+      )}
     </article>
   );
 }

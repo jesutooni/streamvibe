@@ -1,13 +1,22 @@
 import Link from "next/link";
 import { PosterImage } from "@/components/media/poster-image";
 import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/cn";
 
 interface CtaBannerProps {
   posters: (string | null)[];
   href?: string;
 }
 
-const TILE_COUNT = 36;
+const COLUMNS = 9;
+const TILE_COUNT = COLUMNS * 4;
+
+/** Mobile only has room for the middle of the wall: three columns, two rows. */
+function isShownOnMobile(index: number) {
+  const column = index % COLUMNS;
+  const row = Math.floor(index / COLUMNS);
+  return column >= 3 && column <= 5 && (row === 1 || row === 2);
+}
 
 export function CtaBanner({ posters, href = "/subscriptions" }: CtaBannerProps) {
   return (
@@ -18,7 +27,7 @@ export function CtaBanner({ posters, href = "/subscriptions" }: CtaBannerProps) 
       {posters.length > 0 && (
         <div
           aria-hidden
-          className="absolute top-1/2 left-1/2 -z-10 grid w-[440%] -translate-1/2 grid-cols-9 gap-5 md:w-[102%]"
+          className="absolute top-1/2 left-1/2 -z-10 grid w-[146%] -translate-1/2 grid-cols-3 gap-5 md:w-[102%] md:grid-cols-9"
         >
           {Array.from({ length: TILE_COUNT }, (_, index) => (
             <PosterImage
@@ -26,7 +35,10 @@ export function CtaBanner({ posters, href = "/subscriptions" }: CtaBannerProps) 
               path={posters[index % posters.length]}
               alt=""
               sizes="(min-width: 768px) 11vw, 160px"
-              className="aspect-[124/165] rounded-none md:aspect-[124/75]"
+              className={cn(
+                "aspect-[124/165] rounded-none md:aspect-[124/75]",
+                !isShownOnMobile(index) && "max-md:hidden",
+              )}
             />
           ))}
         </div>

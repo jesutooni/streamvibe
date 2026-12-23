@@ -1,5 +1,6 @@
 import { Search } from "lucide-react";
 import { Suspense } from "react";
+import { getRecentReleases } from "@/lib/tmdb/queries";
 import { Logo } from "./logo";
 import { MobileMenu } from "./mobile-menu";
 import { navIconButton } from "./nav-icon-button";
@@ -8,7 +9,9 @@ import { Notifications } from "./notifications";
 import { SearchDialog } from "./search-dialog";
 
 /** Overlays the page. Pages without a hero add `pt-(--nav-height)`. */
-export function Navbar() {
+export async function Navbar() {
+  const releases = await getRecentReleases();
+
   return (
     <header className="absolute inset-x-0 top-0 z-30">
       <div className="container-page flex h-(--nav-height) items-center justify-between lg:grid lg:grid-cols-[1fr_auto_1fr]">
@@ -28,7 +31,7 @@ export function Navbar() {
               <Search aria-hidden strokeWidth={1.75} />
             </button>
           </SearchDialog>
-          <Notifications />
+          <Notifications releases={releases.ok ? releases.data : null} />
         </div>
         <div className="lg:hidden">
           <MobileMenu />

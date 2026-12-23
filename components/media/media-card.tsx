@@ -3,19 +3,13 @@ import Link from "next/link";
 import { Chip } from "@/components/ui/chip";
 import { StarRating } from "@/components/ui/star-rating";
 import { formatCount, formatReleaseDate, formatRuntime, formatSeasons } from "@/lib/format";
+import type { MediaSummary } from "@/lib/tmdb/types";
 import { PosterImage } from "./poster-image";
 
-export interface MediaCardItem {
-  type: "movie" | "show";
-  id: number;
-  title: string;
-  posterPath: string | null;
+/** Runtime and season count need a details request, so rows may not have them. */
+export interface MediaCardItem extends MediaSummary {
   runtime?: number | null;
   seasonCount?: number | null;
-  releaseDate?: string | null;
-  voteCount?: number;
-  /** TMDB score out of 10. */
-  voteAverage?: number;
 }
 
 interface MediaCardProps {
@@ -60,7 +54,7 @@ function Meta({ item, meta }: Required<MediaCardProps>) {
         {length}
         {item.voteCount ? (
           <Chip>
-            <StarRating value={(item.voteAverage ?? 0) / 2} className="[--star:12px] xl:[--star:14px]" />
+            <StarRating value={item.voteAverage / 2} className="[--star:12px] xl:[--star:14px]" />
             <span aria-hidden>{formatCount(item.voteCount)}</span>
             <span className="sr-only">{formatCount(item.voteCount)} votes</span>
           </Chip>

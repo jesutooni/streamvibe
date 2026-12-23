@@ -14,6 +14,8 @@ export default defineConfig({
   webServer: {
     // The styleguide only exists in development.
     command: `pnpm exec next dev --port ${PORT}`,
+    // An empty token switches to sample data, so tests need no network.
+    env: { TMDB_ACCESS_TOKEN: "" },
     url: `http://localhost:${PORT}/styleguide`,
     reuseExistingServer: true,
     timeout: 60_000,

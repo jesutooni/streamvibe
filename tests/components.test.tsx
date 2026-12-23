@@ -8,6 +8,7 @@ import { CarouselControls } from "@/components/ui/carousel";
 import { StarRating } from "@/components/ui/star-rating";
 import { faqs } from "@/config/faqs";
 import { plans } from "@/config/plans";
+import type { MediaSummary } from "@/lib/tmdb/types";
 
 describe("StarRating", () => {
   it("rounds to half stars and describes the value", () => {
@@ -54,9 +55,19 @@ describe("PlanCard", () => {
   });
 });
 
+const dune: MediaSummary = {
+  type: "movie",
+  id: 7,
+  title: "Dune",
+  posterPath: null,
+  releaseDate: null,
+  voteCount: 1200,
+  voteAverage: 8,
+};
+
 describe("MediaCard", () => {
   it("is one link and leaves out missing details", () => {
-    render(<MediaCard item={{ type: "movie", id: 7, title: "Dune", posterPath: null, voteCount: 1200 }} />);
+    render(<MediaCard item={dune} />);
     const link = screen.getByRole("link", { name: /Dune.*1.2K votes/ });
     expect(link).toHaveAttribute("href", "/movie/7");
     expect(screen.queryByText(/min/)).not.toBeInTheDocument();
