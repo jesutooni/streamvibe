@@ -4,6 +4,7 @@ import { BrowseTabs, BrowseTabsView } from "@/components/browse/browse-tabs";
 import { ContinueWatching } from "@/components/browse/continue-watching";
 import { HeroCarousel } from "@/components/browse/hero-carousel";
 import { MediaSection } from "@/components/browse/media-section";
+import { MyList } from "@/components/browse/my-list";
 import { CtaBanner } from "@/components/marketing/cta-banner";
 import { ErrorState } from "@/components/ui/state-message";
 import { interleavePosters } from "@/lib/tmdb/mappers";
@@ -31,6 +32,7 @@ export default async function BrowsePage() {
       )}
       <div className="group/browse mt-(--section-gap) space-y-[60px] md:space-y-(--section-gap)">
         <ContinueWatching />
+        <MyList />
         {/* The query string isn't known while prerendering. */}
         <Suspense fallback={<BrowseTabsView active="movies" />}>
           <BrowseTabs />

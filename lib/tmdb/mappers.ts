@@ -7,12 +7,14 @@ import type {
   MediaSummary,
   MediaType,
   Review,
+  SearchFilter,
   SeasonSummary,
   TitleDetails,
   TmdbDetails,
   TmdbListItem,
   TmdbPerson,
   TmdbReview,
+  TmdbSearchItem,
   TmdbSeason,
   TmdbTitle,
   TmdbVideo,
@@ -204,4 +206,15 @@ export function shortOrigin(placeOfBirth: string | null | undefined) {
   const parts = (placeOfBirth ?? "").split(",").map((part) => part.trim()).filter(Boolean);
   if (parts.length === 0) return null;
   return parts.length > 2 ? `${parts[0]}, ${parts.at(-1)}` : parts.join(", ");
+}
+
+/** Keeps movies and shows. Combined search returns people as well. */
+export function toSearchResults(filter: SearchFilter, items: TmdbSearchItem[]): MediaSummary[] {
+  return items.flatMap((item) => {
+    if (item.adult || item.softcore) return [];
+    if (filter !== "all") return toMediaSummary(filter, item);
+    if (item.media_type === "movie") return toMediaSummary("movie", item);
+    if (item.media_type === "tv") return toMediaSummary("show", item);
+    return [];
+  });
 }

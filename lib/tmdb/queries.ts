@@ -2,7 +2,7 @@ import "server-only";
 import { cacheLife } from "next/cache";
 import { type Result, success } from "@/lib/result";
 import { hasTmdbToken, tmdb } from "./client";
-import { fixtureDetails, fixtureEpisodes, fixtureFeatured, fixtureGenres, fixtureTitles } from "./fixtures";
+import { fixtureDetails, fixtureEpisodes, fixtureFeatured, fixtureGenres, fixtureSearch, fixtureTitles } from "./fixtures";
 import {
   interleave,
   orderGenres,
@@ -14,6 +14,7 @@ import {
   toEpisodes,
   toFeaturedTitle,
   toMediaSummary,
+  toSearchResults,
   toTitleDetails,
 } from "./mappers";
 import type {
@@ -26,11 +27,13 @@ import type {
   MediaCardItem,
   MediaSummary,
   MediaType,
+  SearchFilter,
   TitleDetails,
   TitlePage,
   TmdbDetails,
   TmdbGenreList,
   TmdbList,
+  TmdbSearchList,
   TmdbSeason,
   TmdbTitle,
   TmdbVideoList,
@@ -216,6 +219,10 @@ export async function getGenresWithPosters(
 /** TMDB refuses pages above this. */
 export const MAX_PAGE = 500;
 
+function nextPage(page: number, totalPages = 1) {
+  return page < Math.min(totalPages, MAX_PAGE) ? page + 1 : null;
+}
+
 export async function getGenreTitles(
   type: MediaType,
   genreId: number,
@@ -226,7 +233,7 @@ export async function getGenreTitles(
   if (!hasTmdbToken()) {
     cacheLife("hours");
     const titles = fixtureTitles(type).map((title) => ({ ...title, id: title.id + (page - 1) * 100 }));
-    return success({ titles, hasMore: page < 2 });
+    return success({ titles, nextPage: page < 2 ? page + 1 : null });
   }
 
   const response = await discover(type, genreId, sort, page);
@@ -237,7 +244,7 @@ export async function getGenreTitles(
   cacheLife("hours");
   return success({
     titles: response.data.results.map((item) => toMediaSummary(type, item)),
-    hasMore: page < Math.min(response.data.total_pages ?? 1, MAX_PAGE),
+    nextPage: nextPage(page, response.data.total_pages),
   });
 }
 
@@ -310,4 +317,37 @@ export async function getEpisodes(showId: number, season: number): Promise<Resul
   }
   cacheLife("days");
   return success(toEpisodes(response.data));
+}
+
+const searchPath = { all: "multi", movie: "movie", show: "tv" };
+/** Pages to look through when one holds nothing but people. */
+const MAX_SEARCH_HOPS = 3;
+
+/** `query` should come from `parseQuery`, so equal searches share a cache entry. */
+export async function searchTitles(query: string, filter: SearchFilter, page = 1): Promise<Result<TitlePage>> {
+  "use cache";
+  if (!hasTmdbToken()) {
+    cacheLife("hours");
+    return success(fixtureSearch(query, filter, page));
+  }
+
+  let current = page;
+  for (let hop = 1; ; hop++) {
+    const response = await tmdb<TmdbSearchList>(`/search/${searchPath[filter]}`, {
+      query,
+      page: current,
+      include_adult: "false",
+    });
+    if (!response.ok) {
+      cacheLife("failure");
+      return response;
+    }
+    const titles = toSearchResults(filter, response.data.results);
+    const next = nextPage(current, response.data.total_pages);
+    if (titles.length > 0 || next === null || hop === MAX_SEARCH_HOPS) {
+      cacheLife("hours");
+      return success({ titles, nextPage: next });
+    }
+    current = next;
+  }
 }

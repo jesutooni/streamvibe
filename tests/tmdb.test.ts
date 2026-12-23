@@ -224,7 +224,7 @@ describe("GET /api/genre-titles", () => {
   it("returns a page of titles, or 502 when TMDB is down", async () => {
     fetchMock.mockResolvedValueOnce(json({ results: [{ id: 4, title: "D" }], total_pages: 3 }));
     const response = await get("type=movie&genre=18&page=2");
-    expect(await response.json()).toMatchObject({ titles: [{ id: 4 }], hasMore: true });
+    expect(await response.json()).toMatchObject({ titles: [{ id: 4 }], nextPage: 3 });
 
     fetchMock.mockRejectedValueOnce(new Error("offline"));
     expect((await get("type=movie&genre=18&page=2")).status).toBe(502);

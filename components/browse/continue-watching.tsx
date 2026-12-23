@@ -6,10 +6,10 @@ import { PlayIcon } from "@/components/icons";
 import { PosterImage } from "@/components/media/poster-image";
 import { ProgressLine } from "@/components/media/watched-bar";
 import { IconButton } from "@/components/ui/button";
-import { CarouselSection } from "@/components/ui/carousel-section";
 import { type ContinueItem, continueWatching, episodeCode, titleKey, watchPath } from "@/lib/playback/progress";
 import { useAppStore } from "@/stores/app-store";
 import { useToastStore } from "@/stores/toast";
+import { focusAfterRemoval, SavedRow } from "./saved-row";
 
 function timeLeft(seconds: number | null) {
   if (seconds === null) return "Up next";
@@ -39,12 +39,12 @@ function ContinueCard({ item, onRemove }: { item: ContinueItem; onRemove: () => 
       </div>
       <div className="mt-3 flex items-center gap-2">
         <div className="min-w-0 flex-1">
-          <h4 className="truncate text-body font-semibold">
+          <h3 className="truncate text-body font-semibold">
             {/* Covers the whole card, except the remove button. */}
             <Link href={watchPath(title, episode)} className="after:absolute after:inset-0 after:rounded-panel">
               {title.title}
             </Link>
-          </h4>
+          </h3>
           <p className="truncate text-label text-grey-60">
             {episode && `${episodeCode(episode)} · `}
             {timeLeft(secondsLeft)}
@@ -71,8 +71,7 @@ export function ContinueWatching() {
   if (items.length === 0) return null;
 
   return (
-    <div id="continue-watching" tabIndex={-1} className="outline-none [--heading-gap:20px] xl:[--heading-gap:40px]">
-      <CarouselSection title="Continue Watching" slides="show">
+    <SavedRow id="continue-watching" title="Continue Watching" slides="show">
         {items.map((item) => (
           <ContinueCard
             key={titleKey(item.title)}
@@ -80,13 +79,10 @@ export function ContinueWatching() {
             onRemove={() => {
               clearProgress(item.title);
               showToast({ title: "Removed from Continue Watching", description: item.title.title });
-              // The button is gone, so keep keyboard users in place.
-              const target = document.getElementById(items.length > 1 ? "continue-watching" : "main");
-              target?.focus({ preventScroll: true });
+              focusAfterRemoval("continue-watching", items.length - 1);
             }}
           />
         ))}
-      </CarouselSection>
-    </div>
+    </SavedRow>
   );
 }

@@ -1,4 +1,4 @@
-import type { Episode, FeaturedTitle, GenreWithPosters, MediaCardItem, MediaType, TitleDetails } from "./types";
+import type { Episode, FeaturedTitle, GenreWithPosters, MediaCardItem, MediaType, SearchFilter, TitleDetails, TitlePage } from "./types";
 
 /*
  * Used when TMDB_ACCESS_TOKEN is missing, and in browser tests. The titles are
@@ -104,4 +104,13 @@ export function fixtureEpisodes(showId: number, season: number): Episode[] {
     runtime: 48 + index,
     stillPath: null,
   }));
+}
+
+const SEARCH_PAGE_SIZE = 5;
+
+export function fixtureSearch(query: string, filter: SearchFilter, page: number): TitlePage {
+  const pool = filter === "all" ? [...fixtureTitles("movie"), ...fixtureTitles("show")] : fixtureTitles(filter);
+  const matches = pool.filter(({ title }) => title.toLowerCase().includes(query.toLowerCase()));
+  const end = page * SEARCH_PAGE_SIZE;
+  return { titles: matches.slice(end - SEARCH_PAGE_SIZE, end), nextPage: end < matches.length ? page + 1 : null };
 }

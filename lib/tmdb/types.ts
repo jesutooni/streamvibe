@@ -43,7 +43,8 @@ export interface GenreWithPosters extends Genre {
 
 export interface TitlePage {
   titles: MediaSummary[];
-  hasMore: boolean;
+  /** Null on the last page. */
+  nextPage: number | null;
 }
 
 export interface CastMember {
@@ -102,6 +103,13 @@ export interface TitleDetails extends MediaSummary {
   seasons: SeasonSummary[];
 }
 
+export const searchFilters = ["all", "movie", "show"] as const;
+export type SearchFilter = (typeof searchFilters)[number];
+
+export function isSearchFilter(value: unknown): value is SearchFilter {
+  return searchFilters.includes(value as SearchFilter);
+}
+
 /* Raw API shapes. Only the fields the app reads are listed. */
 
 export interface TmdbListItem {
@@ -119,6 +127,18 @@ export interface TmdbListItem {
 
 export interface TmdbList {
   results: TmdbListItem[];
+  total_pages?: number;
+}
+
+/** Combined search also returns people. */
+export interface TmdbSearchItem extends TmdbListItem {
+  media_type?: string;
+  adult?: boolean;
+  softcore?: boolean;
+}
+
+export interface TmdbSearchList {
+  results: TmdbSearchItem[];
   total_pages?: number;
 }
 

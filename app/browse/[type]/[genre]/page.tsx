@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { GenreGrid } from "@/components/browse/genre-grid";
+import { TitleGrid } from "@/components/media/title-grid";
 import { GenrePageShell } from "@/components/browse/genre-page-shell";
 import { EmptyState, ErrorState } from "@/components/ui/state-message";
 import { allGenreParams, resolveGenre, typeLabel } from "@/lib/genre-page";
@@ -35,7 +35,7 @@ export default async function GenrePage({ params }: Props) {
       back={{ href: type === "show" ? "/browse?tab=shows" : "/browse", label: "Movies & Shows" }}
     >
       {titles.data.titles.length > 0 ? (
-        <GenreGrid type={type} genreId={genre.id} initial={titles.data} />
+        <TitleGrid endpoint={`/api/genre-titles?type=${type}&genre=${genre.id}`} first={titles.data} card="release" />
       ) : (
         <EmptyState title="Nothing in this genre yet" />
       )}

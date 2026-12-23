@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { gridStyle } from "@/components/browse/genre-grid";
+import { gridStyle } from "@/components/media/title-grid";
 import { GenrePageShell } from "@/components/browse/genre-page-shell";
 import { MediaCard } from "@/components/media/media-card";
 import { ErrorState } from "@/components/ui/state-message";

@@ -33,7 +33,7 @@ export function MobileMenu() {
               <X className="size-6" aria-hidden />
             </Dialog.Close>
           </div>
-          <SearchDialog>
+          <SearchDialog onNavigate={() => setOpen(false)}>
             <button
               type="button"
               className="mb-6 flex h-14 items-center gap-3 rounded-control border border-black-15 bg-black-06 px-5 text-left text-grey-60"
