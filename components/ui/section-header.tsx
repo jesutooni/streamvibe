@@ -15,7 +15,8 @@ export function SectionHeader({ title, description, action, as: Heading = "h2", 
   return (
     <div
       className={cn(
-        "flex flex-col gap-5 md:flex-row md:items-end md:justify-between md:gap-10 xl:gap-20",
+        "flex flex-col gap-5 md:flex-row md:justify-between md:gap-10 xl:gap-20",
+        description ? "md:items-end" : "md:items-center",
         className,
       )}
     >

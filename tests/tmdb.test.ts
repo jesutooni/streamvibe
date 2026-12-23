@@ -1,14 +1,16 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { mapWithLimit } from "@/lib/concurrency";
+import { GET } from "@/app/api/genre-titles/route";
+import { createLimiter } from "@/lib/concurrency";
 import { tmdb } from "@/lib/tmdb/client";
 import {
   interleavePosters,
   orderGenres,
   pickGenrePosters,
+  pickTrailer,
   recentReleases,
   toMediaSummary,
 } from "@/lib/tmdb/mappers";
-import { getGenresWithPosters, getTrending } from "@/lib/tmdb/queries";
+import { getFeatured, getGenresWithPosters, getRow, getTrending } from "@/lib/tmdb/queries";
 
 const { cacheLife } = vi.hoisted(() => ({ cacheLife: vi.fn() }));
 vi.mock("next/cache", () => ({ cacheLife }));
@@ -133,17 +135,98 @@ describe("mappers", () => {
   });
 });
 
-describe("mapWithLimit", () => {
-  it("keeps order and never exceeds the limit", async () => {
+describe("createLimiter", () => {
+  it("never exceeds the limit, and frees slots after failures", async () => {
+    const run = createLimiter(2);
     let active = 0;
     let peak = 0;
-    const result = await mapWithLimit([3, 1, 2, 1], 2, async (value) => {
+    const task = (value: number) => async () => {
       peak = Math.max(peak, ++active);
-      await new Promise((resolve) => setTimeout(resolve, value));
+      await new Promise((resolve) => setTimeout(resolve, 2));
       active--;
+      if (value === 1) throw new Error("failed");
       return value * 10;
-    });
-    expect(result).toEqual([30, 10, 20, 10]);
+    };
+    const results = await Promise.allSettled([0, 1, 2, 3, 4].map((value) => run(task(value))));
+    expect(results.map((result) => (result.status === "fulfilled" ? result.value : "failed"))).toEqual([
+      0, "failed", 20, 30, 40,
+    ]);
     expect(peak).toBe(2);
+    await expect(run(task(5))).resolves.toBe(50);
+  });
+});
+
+describe("browse data", () => {
+  const respond = (routes: Record<string, unknown>) =>
+    fetchMock.mockImplementation(async (input) => {
+      const path = new URL(String(input)).pathname.replace("/3", "");
+      return path in routes ? json(routes[path]) : json({}, { status: 500 });
+    });
+
+  it("adds details to a row and leaves out any that failed", async () => {
+    respond({
+      "/trending/tv/week": { results: [{ id: 1, name: "A" }, { id: 2, name: "B" }] },
+      "/tv/1": { episode_run_time: [], last_episode_to_air: { runtime: 52 }, number_of_seasons: 3 },
+    });
+    const row = await getRow("show", "trending", 5);
+    expect(row.ok && row.data).toMatchObject([{ id: 1, runtime: 52, seasonCount: 3 }, { id: 2 }]);
+    expect(row.ok && row.data[1].runtime).toBeUndefined();
+  });
+
+  it("keeps old re-releases and unreleased films out of New Releases", async () => {
+    const day = (offset: number) => new Date(Date.now() + offset * 86_400_000).toISOString().slice(0, 10);
+    respond({
+      "/movie/now_playing": {
+        results: [
+          { id: 1, release_date: day(-10) },
+          { id: 2, release_date: "2001-05-01" },
+          { id: 3, release_date: day(30) },
+        ],
+      },
+    });
+    const row = await getRow("movie", "new", 5);
+    expect(row.ok && row.data.map(({ id }) => id)).toEqual([1]);
+  });
+
+  it("features titles with a backdrop, and finds their trailers", async () => {
+    respond({
+      "/trending/movie/week": {
+        results: [{ id: 1, title: "No image" }, { id: 2, title: "Film", backdrop_path: "/b.jpg" }],
+      },
+      "/trending/tv/week": { results: [{ id: 3, name: "Series", backdrop_path: "/c.jpg" }] },
+      "/movie/2/videos": { results: [{ key: "abc", site: "YouTube", type: "Trailer", official: true }] },
+    });
+    const featured = await getFeatured();
+    expect(featured.ok && featured.data).toMatchObject([
+      { id: 3, type: "show", trailerKey: null },
+      { id: 2, type: "movie", trailerKey: "abc" },
+    ]);
+  });
+
+  it("prefers official YouTube trailers", () => {
+    const video = { key: "a", site: "YouTube", type: "Trailer", official: false };
+    expect(pickTrailer([{ ...video, site: "Vimeo" }, { ...video, type: "Teaser" }])).toBeNull();
+    expect(pickTrailer([video, { ...video, key: "b", official: true }])).toBe("b");
+    expect(pickTrailer([{ ...video, key: "x?evil=1" }])).toBeNull();
+  });
+});
+
+describe("GET /api/genre-titles", () => {
+  const get = (query: string) => GET(new Request(`http://localhost/api/genre-titles?${query}`));
+
+  it("rejects bad input without calling TMDB", async () => {
+    for (const query of ["", "type=film&genre=1&page=1", "type=movie&genre=x&page=1", "type=movie&genre=1&page=501"]) {
+      expect((await get(query)).status).toBe(400);
+    }
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("returns a page of titles, or 502 when TMDB is down", async () => {
+    fetchMock.mockResolvedValueOnce(json({ results: [{ id: 4, title: "D" }], total_pages: 3 }));
+    const response = await get("type=movie&genre=18&page=2");
+    expect(await response.json()).toMatchObject({ titles: [{ id: 4 }], hasMore: true });
+
+    fetchMock.mockRejectedValueOnce(new Error("offline"));
+    expect((await get("type=movie&genre=18&page=2")).status).toBe(502);
   });
 });

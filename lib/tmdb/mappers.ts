@@ -1,4 +1,13 @@
-import type { Genre, MediaSummary, MediaType, TmdbListItem } from "./types";
+import type {
+  CardDetails,
+  FeaturedTitle,
+  Genre,
+  MediaSummary,
+  MediaType,
+  TmdbDetails,
+  TmdbListItem,
+  TmdbVideo,
+} from "./types";
 
 export function toMediaSummary(type: MediaType, item: TmdbListItem): MediaSummary {
   return {
@@ -10,6 +19,38 @@ export function toMediaSummary(type: MediaType, item: TmdbListItem): MediaSummar
     voteCount: item.vote_count ?? 0,
     voteAverage: item.vote_average ?? 0,
   };
+}
+
+/** Returns null when there is no backdrop, because the hero is mostly image. */
+export function toFeaturedTitle(
+  type: MediaType,
+  item: TmdbListItem,
+  trailerKey: string | null,
+): FeaturedTitle | null {
+  if (!item.backdrop_path) return null;
+  return {
+    ...toMediaSummary(type, item),
+    overview: item.overview ?? "",
+    backdropPath: item.backdrop_path,
+    trailerKey,
+  };
+}
+
+/** TMDB often leaves a show's usual episode length empty, so fall back to its latest episode. */
+export function toCardDetails(type: MediaType, details: TmdbDetails): CardDetails {
+  if (type === "movie") return { runtime: details.runtime || null };
+  return {
+    runtime: details.episode_run_time?.[0] || details.last_episode_to_air?.runtime || null,
+    seasonCount: details.number_of_seasons || null,
+  };
+}
+
+/** Prefers an official YouTube trailer. */
+export function pickTrailer(videos: TmdbVideo[]): string | null {
+  const trailers = videos.filter(
+    ({ site, type, key }) => site === "YouTube" && type === "Trailer" && /^[\w-]+$/.test(key),
+  );
+  return (trailers.find(({ official }) => official) ?? trailers[0])?.key ?? null;
 }
 
 // The order used in the design. Anything else follows in TMDB's order.
@@ -45,13 +86,18 @@ export function pickGenrePosters(candidates: string[][], perGenre = 4): string[]
   });
 }
 
-/** Alternates between lists and drops missing or repeated posters. */
-export function interleavePosters(...lists: MediaSummary[][]): string[] {
-  const longest = Math.max(0, ...lists.map((list) => list.length));
-  const posters = Array.from({ length: longest }, (_, index) =>
-    lists.map((list) => list[index]?.posterPath),
-  ).flat();
-  return [...new Set(posters.filter((poster): poster is string => Boolean(poster)))];
+/** Takes one from each list in turn. Longer lists carry on alone. */
+export function interleave<A, B>(first: A[], second: B[]): (A | B)[] {
+  const length = Math.max(first.length, second.length);
+  return Array.from({ length }, (_, index) => [
+    ...first.slice(index, index + 1),
+    ...second.slice(index, index + 1),
+  ]).flat();
+}
+
+/** Alternates between two lists and drops missing or repeated posters. */
+export function interleavePosters(first: MediaSummary[], second: MediaSummary[]): string[] {
+  return [...new Set(interleave(first, second).flatMap(({ posterPath }) => posterPath ?? []))];
 }
 
 /** Newest first, leaving out titles that aren't out yet. `today` is YYYY-MM-DD. */

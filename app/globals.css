@@ -165,6 +165,17 @@
   );
 }
 
+/* Browse hero: keeps the text readable, then blends the image into the page. */
+@utility featured-fade {
+  background: linear-gradient(
+    180deg,
+    rgb(20 20 20 / 0) 25%,
+    rgb(20 20 20 / 0.6) 60%,
+    rgb(20 20 20 / 0.82) 78%,
+    var(--color-black-08)
+  );
+}
+
 @utility faq-divider {
   height: 1px;
   background: linear-gradient(
@@ -241,6 +252,8 @@
   ::after {
     animation-duration: 1ms !important;
     animation-iteration-count: 1 !important;
-    transition-duration: 1ms !important;
+    /* Zero, not 1ms. Even a tiny duration animates widths and margins on resize,
+       and the carousels then measure slides mid-change. */
+    transition-duration: 0s !important;
   }
 }

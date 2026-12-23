@@ -28,6 +28,31 @@ export function MenuIcon(props: IconProps) {
   );
 }
 
+export function ClockIcon(props: IconProps) {
+  return (
+    <Icon fillRule="evenodd" {...props}>
+      <path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm.9 4.5v5h4.350v1.800H11.100V6.500h1.800Z" />
+    </Icon>
+  );
+}
+
+/** A thumb rather than the design's eye: the number is votes, not views. */
+export function VotesIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="M2.500 10.500h3.250a.750.750 0 0 1 .750.750v8.500a.750.750 0 0 1-.750.750H2.500V10.500ZM8 10.700l3.600-7.250c.250-.500.750-.800 1.300-.750 1.400.150 2.350 1.450 2.100 2.850L14.400 9h4.850a2.250 2.250 0 0 1 2.200 2.750l-1.600 6.900a2.400 2.400 0 0 1-2.350 1.850H10a2 2 0 0 1-2-2v-7.800Z" />
+    </Icon>
+  );
+}
+
+export function SeasonsIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="M7 3h10v1.500H7V3ZM5 6h14v1.500H5V6ZM4.500 9h15A1.500 1.500 0 0 1 21 10.500v8.500a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-8.500A1.500 1.500 0 0 1 4.500 9Z" />
+    </Icon>
+  );
+}
+
 const devicePaths: Record<DeviceIconName, string> = {
   phone:
     "M8.5 1.5h7A2.5 2.5 0 0 1 18 4v16a2.5 2.5 0 0 1-2.5 2.5h-7A2.5 2.5 0 0 1 6 20V4a2.5 2.5 0 0 1 2.5-2.5Zm1.75 1.75v1.25h3.5V3.25h-3.5ZM10.5 19v1.25h3V19h-3Z",

@@ -1,4 +1,4 @@
-import type { GenreWithPosters, MediaSummary, MediaType } from "./types";
+import type { FeaturedTitle, GenreWithPosters, MediaCardItem, MediaType } from "./types";
 
 /*
  * Used when TMDB_ACCESS_TOKEN is missing, and in browser tests. The titles are
@@ -22,7 +22,7 @@ const genreNames: Record<MediaType, string[]> = {
   show: ["Action & Adventure", "Comedy", "Drama", "Mystery", "Sci-Fi & Fantasy", "Crime"],
 };
 
-export function fixtureTitles(type: MediaType): MediaSummary[] {
+export function fixtureTitles(type: MediaType): MediaCardItem[] {
   return titles[type].map((title, index) => ({
     type,
     id: index + 1,
@@ -31,9 +31,21 @@ export function fixtureTitles(type: MediaType): MediaSummary[] {
     releaseDate: `2024-${String(12 - index).padStart(2, "0")}-14`,
     voteCount: 420 * (index + 1),
     voteAverage: 9 - index * 0.4,
+    runtime: type === "movie" ? 95 + index * 6 : 48,
+    seasonCount: type === "show" ? (index % 5) + 1 : null,
   }));
 }
 
 export function fixtureGenres(type: MediaType): GenreWithPosters[] {
   return genreNames[type].map((name, index) => ({ id: index + 1, name, posters: [] }));
+}
+
+export function fixtureFeatured(): FeaturedTitle[] {
+  return [fixtureTitles("movie")[0], fixtureTitles("show")[0], fixtureTitles("movie")[1]].map((title) => ({
+    ...title,
+    overview: "A made-up title, shown because no TMDB token is set. Add one to see real films and shows.",
+    // Not a real file. The hero falls back to its plain background.
+    backdropPath: "",
+    trailerKey: null,
+  }));
 }

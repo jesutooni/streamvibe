@@ -22,7 +22,7 @@ export function StarRating({ value, className }: StarRatingProps) {
         const fill = Math.min(1, Math.max(0, rounded - index));
         return (
           <span key={index} data-fill={fill} className="relative size-(--star) shrink-0">
-            <Star className="size-full fill-black-20 stroke-none" aria-hidden />
+            <Star className="size-full fill-grey-60 stroke-none" aria-hidden />
             {fill > 0 && (
               <span className="absolute inset-y-0 left-0 overflow-hidden" style={{ width: `${fill * 100}%` }}>
                 <Star className="size-(--star) max-w-none fill-red-45 stroke-none" aria-hidden />

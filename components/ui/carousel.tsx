@@ -2,42 +2,11 @@
 
 import useEmblaCarousel from "embla-carousel-react";
 import { ArrowLeft, ArrowRight } from "lucide-react";
-import { Children, useCallback, useSyncExternalStore, type ReactNode } from "react";
+import { Children, type ReactNode } from "react";
 import { cn } from "@/lib/cn";
 import { IconButton } from "./button";
-
-type EmblaApi = ReturnType<typeof useEmblaCarousel>[1];
-
-const SERVER_SNAPSHOT = "0/4/0";
-
-/**
- * Reads page, page count and scroll progress from Embla. The snapshot is a
- * string so React can compare it by value and skip needless renders.
- */
-function useCarouselState(api: EmblaApi) {
-  const subscribe = useCallback(
-    (notify: () => void) => {
-      api?.on("select", notify).on("scroll", notify).on("reInit", notify);
-      return () => {
-        api?.off("select", notify).off("scroll", notify).off("reInit", notify);
-      };
-    },
-    [api],
-  );
-
-  const snapshot = useSyncExternalStore(
-    subscribe,
-    () => {
-      if (!api) return SERVER_SNAPSHOT;
-      const progress = Math.min(1, Math.max(0, api.scrollProgress()));
-      return `${api.selectedScrollSnap()}/${api.scrollSnapList().length}/${progress.toFixed(2)}`;
-    },
-    () => SERVER_SNAPSHOT,
-  );
-
-  const [selected, count, progress] = snapshot.split("/").map(Number);
-  return { selected, count, progress };
-}
+import { CarouselDots } from "./carousel-dots";
+import { useCarouselState } from "./use-carousel-state";
 
 interface CarouselControlsProps {
   selected: number;
@@ -61,15 +30,7 @@ export function CarouselControls({ selected, count, onPrevious, onNext, label, c
       <IconButton label="Previous" onClick={onPrevious} disabled={selected === 0}>
         <ArrowLeft strokeWidth={1.5} />
       </IconButton>
-      <div className="flex gap-[3px]" aria-hidden>
-        {Array.from({ length: count }, (_, index) => (
-          <span
-            key={index}
-            data-active={index === selected}
-            className="h-[3px] w-3.5 rounded-full bg-black-20 transition-all data-[active=true]:w-5 data-[active=true]:bg-red-45 2xl:h-1 2xl:w-4 2xl:data-[active=true]:w-[23px]"
-          />
-        ))}
-      </div>
+      <CarouselDots selected={selected} count={count} />
       <span className="sr-only" aria-live="polite">
         Page {selected + 1} of {count}
       </span>

@@ -2,7 +2,7 @@ import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { PlansSection } from "@/components/plans/plans-section";
-import { parsePlan, STORAGE_KEY, useAppStore } from "@/stores/app-store";
+import { parsePlan, parseWatchlist, STORAGE_KEY, useAppStore } from "@/stores/app-store";
 
 beforeEach(() => {
   localStorage.clear();
@@ -35,6 +35,30 @@ describe("saved plan", () => {
     expect(() => useAppStore.getState().selectPlan({ id: "basic", period: "monthly" })).not.toThrow();
     expect(useAppStore.getState().plan?.id).toBe("basic");
     blocked.mockRestore();
+  });
+});
+
+describe("watchlist and likes", () => {
+  const dune = { type: "movie", id: 1, title: "Dune", posterPath: "/d.jpg" } as const;
+
+  it("toggles titles, newest first, keeping movie and show ids apart", () => {
+    useAppStore.setState({ watchlist: [], likes: [] });
+    const { toggleWatchlist, toggleLike } = useAppStore.getState();
+    toggleWatchlist(dune);
+    toggleWatchlist({ ...dune, type: "show" });
+    expect(useAppStore.getState().watchlist.map(({ type }) => type)).toEqual(["show", "movie"]);
+    toggleWatchlist(dune);
+    expect(useAppStore.getState().watchlist.map(({ type }) => type)).toEqual(["show"]);
+
+    toggleLike(dune);
+    expect(useAppStore.getState().likes).toEqual(["movie:1"]);
+    toggleLike(dune);
+    expect(useAppStore.getState().likes).toEqual([]);
+  });
+
+  it("drops damaged entries but keeps good ones", () => {
+    expect(parseWatchlist([dune, { ...dune, type: "song" }, { id: 2 }, null, { ...dune, id: "3" }])).toEqual([dune]);
+    expect(parseWatchlist("nope")).toEqual([]);
   });
 });
 

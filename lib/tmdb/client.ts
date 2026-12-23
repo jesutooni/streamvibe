@@ -1,22 +1,28 @@
 import "server-only";
+import { createLimiter } from "@/lib/concurrency";
 import { type Result, success } from "@/lib/result";
 
 const BASE_URL = "https://api.themoviedb.org/3";
 const TIMEOUT_MS = 8_000;
 const MAX_RETRY_WAIT_SECONDS = 3;
 
+// Browse needs around a hundred requests when nothing is cached.
+const limited = createLimiter(12);
+
 export function hasTmdbToken() {
   return Boolean(process.env.TMDB_ACCESS_TOKEN);
 }
 
 function request(url: URL) {
-  return fetch(url, {
-    headers: {
-      Authorization: `Bearer ${process.env.TMDB_ACCESS_TOKEN}`,
-      Accept: "application/json",
-    },
-    signal: AbortSignal.timeout(TIMEOUT_MS),
-  });
+  return limited(() =>
+    fetch(url, {
+      headers: {
+        Authorization: `Bearer ${process.env.TMDB_ACCESS_TOKEN}`,
+        Accept: "application/json",
+      },
+      signal: AbortSignal.timeout(TIMEOUT_MS),
+    }),
+  );
 }
 
 function retryDelay(response: Response) {

@@ -1,19 +1,18 @@
-/** Like Promise.all over a map, but runs at most `limit` tasks at once. */
-export async function mapWithLimit<T, R>(
-  items: readonly T[],
-  limit: number,
-  task: (item: T, index: number) => Promise<R>,
-): Promise<R[]> {
-  const results = new Array<R>(items.length);
-  let next = 0;
+/** Returns a function that runs tasks, at most `limit` at a time. */
+export function createLimiter(limit: number) {
+  const waiting: (() => void)[] = [];
+  let active = 0;
 
-  async function worker() {
-    while (next < items.length) {
-      const index = next++;
-      results[index] = await task(items[index], index);
+  return async function run<T>(task: () => Promise<T>): Promise<T> {
+    if (active >= limit) await new Promise<void>((resolve) => waiting.push(resolve));
+    else active++;
+    try {
+      return await task();
+    } finally {
+      // Hand the slot straight to the next task, or free it.
+      const next = waiting.shift();
+      if (next) next();
+      else active--;
     }
-  }
-
-  await Promise.all(Array.from({ length: Math.min(limit, items.length) }, worker));
-  return results;
+  };
 }

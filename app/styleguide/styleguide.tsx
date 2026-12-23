@@ -8,7 +8,7 @@ import { AbstractMark } from "@/components/marketing/abstract-mark";
 import { CtaBanner } from "@/components/marketing/cta-banner";
 import { DeviceCard } from "@/components/marketing/device-card";
 import { GenreCard } from "@/components/media/genre-card";
-import { MediaCard, type MediaCardItem } from "@/components/media/media-card";
+import { MediaCard } from "@/components/media/media-card";
 import { PosterImage } from "@/components/media/poster-image";
 import { PlanCard } from "@/components/plans/plan-card";
 import { Button, IconButton } from "@/components/ui/button";
@@ -24,7 +24,7 @@ import { devices } from "@/config/devices";
 import { faqs } from "@/config/faqs";
 import { plans, type BillingPeriod } from "@/config/plans";
 import { interleavePosters } from "@/lib/tmdb/mappers";
-import type { MediaSummary } from "@/lib/tmdb/types";
+import type { MediaCardItem, MediaSummary } from "@/lib/tmdb/types";
 import { useToastStore } from "@/stores/toast";
 
 const genres = ["Action", "Adventure", "Comedy", "Drama", "Horror", "Mystery", "Romance", "Thriller"];

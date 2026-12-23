@@ -15,12 +15,12 @@ export function formatCount(value: number) {
 }
 
 /** Formats a TMDB `YYYY-MM-DD` date without shifting it across time zones. */
-export function formatReleaseDate(isoDate: string) {
+export function formatReleaseDate(isoDate: string, month: "long" | "short" = "long") {
   const date = new Date(`${isoDate}T00:00:00Z`);
   if (Number.isNaN(date.getTime())) return null;
   return new Intl.DateTimeFormat("en-GB", {
     day: "numeric",
-    month: "long",
+    month,
     year: "numeric",
     timeZone: "UTC",
   }).format(date);
