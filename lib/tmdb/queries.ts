@@ -2,29 +2,37 @@ import "server-only";
 import { cacheLife } from "next/cache";
 import { type Result, success } from "@/lib/result";
 import { hasTmdbToken, tmdb } from "./client";
-import { fixtureFeatured, fixtureGenres, fixtureTitles } from "./fixtures";
+import { fixtureDetails, fixtureEpisodes, fixtureFeatured, fixtureGenres, fixtureTitles } from "./fixtures";
 import {
   interleave,
   orderGenres,
   pickGenrePosters,
   pickTrailer,
   recentReleases,
+  shortOrigin,
   toCardDetails,
+  toEpisodes,
   toFeaturedTitle,
   toMediaSummary,
+  toTitleDetails,
 } from "./mappers";
 import type {
   CardDetails,
+  CrewMember,
+  Episode,
   FeaturedTitle,
   Genre,
   GenreWithPosters,
   MediaCardItem,
   MediaSummary,
   MediaType,
+  TitleDetails,
   TitlePage,
   TmdbDetails,
   TmdbGenreList,
   TmdbList,
+  TmdbSeason,
+  TmdbTitle,
   TmdbVideoList,
 } from "./types";
 
@@ -248,4 +256,58 @@ export async function getRecentReleases(count = 5): Promise<Result<MediaSummary[
   cacheLife("hours");
   const movies = response.data.results.map((item) => toMediaSummary("movie", item));
   return success(recentReleases(movies, isoDate(), count));
+}
+
+async function getOrigin(personId: number): Promise<string | null> {
+  "use cache";
+  const response = await tmdb<{ place_of_birth?: string | null }>(`/person/${personId}`);
+  if (response.ok) cacheLife("weeks");
+  else cacheLife("failure");
+  return response.ok ? shortOrigin(response.data.place_of_birth) : null;
+}
+
+function withOrigins(people: CrewMember[]) {
+  return Promise.all(people.map(async (person) => ({ ...person, origin: await getOrigin(person.id) })));
+}
+
+const creditsField = { movie: "credits", show: "aggregate_credits" };
+
+/** Everything on a movie or show page. */
+export async function getTitle(type: MediaType, id: number): Promise<Result<TitleDetails>> {
+  "use cache";
+  if (!hasTmdbToken()) {
+    cacheLife("days");
+    const title = fixtureDetails(type, id);
+    return title ? success(title) : { ok: false, reason: "not-found" };
+  }
+
+  const response = await tmdb<TmdbTitle>(`/${apiType[type]}/${id}`, {
+    append_to_response: `${creditsField[type]},videos,reviews`,
+  });
+  if (!response.ok) {
+    cacheLife("failure");
+    return response;
+  }
+  cacheLife("days");
+  if (response.data.adult) return { ok: false, reason: "not-found" };
+
+  const title = toTitleDetails(type, response.data);
+  const [makers, composers] = await Promise.all([withOrigins(title.makers), withOrigins(title.composers)]);
+  return success({ ...title, makers, composers });
+}
+
+export async function getEpisodes(showId: number, season: number): Promise<Result<Episode[]>> {
+  "use cache";
+  if (!hasTmdbToken()) {
+    cacheLife("days");
+    return success(fixtureEpisodes(showId, season));
+  }
+
+  const response = await tmdb<TmdbSeason>(`/tv/${showId}/season/${season}`);
+  if (!response.ok) {
+    cacheLife("failure");
+    return response;
+  }
+  cacheLife("days");
+  return success(toEpisodes(response.data));
 }

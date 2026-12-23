@@ -1,4 +1,4 @@
-import type { FeaturedTitle, GenreWithPosters, MediaCardItem, MediaType } from "./types";
+import type { Episode, FeaturedTitle, GenreWithPosters, MediaCardItem, MediaType, TitleDetails } from "./types";
 
 /*
  * Used when TMDB_ACCESS_TOKEN is missing, and in browser tests. The titles are
@@ -47,5 +47,61 @@ export function fixtureFeatured(): FeaturedTitle[] {
     // Not a real file. The hero falls back to its plain background.
     backdropPath: "",
     trailerKey: null,
+  }));
+}
+
+const people = [
+  "Ada Marlow", "Tunde Bright", "Mei Castell", "Jonas Field", "Priya Lund", "Owen Sable",
+  "Clara Voss", "Idris Penn", "Lena Quill", "Marco Hale", "Nia Thorne", "Felix Arden",
+];
+
+function fixturePerson(index: number, origin: string | null) {
+  return { id: index + 1, name: people[index], profilePath: null, origin };
+}
+
+const longReview =
+  "The first hour takes its time, and that patience pays off. Every scene adds something small that matters later, and the score never tells you how to feel. " +
+  "By the end I had stopped guessing where it was going.\n\nIt won't suit everyone, but I would happily watch it again.";
+
+export function fixtureDetails(type: MediaType, id: number): TitleDetails | null {
+  const title = fixtureTitles(type).find((item) => item.id === id);
+  if (!title) return null;
+  return {
+    ...title,
+    overview: "A made-up title, shown because no TMDB token is set. Add one to see real films and shows.",
+    backdropPath: null,
+    trailerKey: null,
+    languages: ["English", "Spanish", "Swahili"],
+    genres: fixtureGenres(type).slice(0, 2).map(({ id: genreId, name }) => ({ id: genreId, name })),
+    cast: people.map((name, index) => ({ id: index + 1, name, character: `Character ${index + 1}`, profilePath: null })),
+    makers: [fixturePerson(0, "Nairobi, Kenya")],
+    composers: [fixturePerson(1, null)],
+    reviews: ["Sam Okoro", "Rita Lane", "Kofi Dale"].map((author, index) => ({
+      id: `sample-${index + 1}`,
+      author,
+      date: `2024-0${index + 1}-12`,
+      rating: index === 2 ? null : 4.5 - index,
+      text: index === 0 ? longReview : "Warm, funny and shorter than I expected.",
+    })),
+    seasons:
+      type === "show"
+        ? [
+            { number: 1, episodeCount: 4 },
+            { number: 2, episodeCount: 3 },
+            { number: 0, episodeCount: 1 },
+          ]
+        : [],
+  };
+}
+
+export function fixtureEpisodes(showId: number, season: number): Episode[] {
+  const count = fixtureDetails("show", showId)?.seasons.find(({ number }) => number === season)?.episodeCount ?? 0;
+  return Array.from({ length: count }, (_, index) => ({
+    id: season * 100 + index + 1,
+    number: index + 1,
+    title: `Sample Episode ${index + 1}`,
+    overview: "A made-up episode. Add a TMDB token to see real ones.",
+    runtime: 48 + index,
+    stillPath: null,
   }));
 }

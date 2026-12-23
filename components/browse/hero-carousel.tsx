@@ -2,13 +2,11 @@
 
 import useEmblaCarousel from "embla-carousel-react";
 import { ArrowLeft, ArrowRight, Pause, Play } from "lucide-react";
-import Image from "next/image";
 import { useEffect, useState, type FocusEvent } from "react";
-import { TitleActions } from "@/components/media/title-actions";
+import { heroFrame, TitleHero } from "@/components/media/title-hero";
 import { IconButton } from "@/components/ui/button";
 import { CarouselDots } from "@/components/ui/carousel-dots";
 import { useCarouselState } from "@/components/ui/use-carousel-state";
-import { tmdbImage } from "@/lib/tmdb/image";
 import type { FeaturedTitle } from "@/lib/tmdb/types";
 import { useMediaQuery } from "@/lib/use-media-query";
 
@@ -22,30 +20,9 @@ function Slide({ title, first, active }: { title: FeaturedTitle; first: boolean;
       aria-roledescription="slide"
       aria-label={title.title}
       inert={!active}
-      className="relative isolate flex h-[468px] w-full shrink-0 flex-col justify-end md:h-[560px] xl:h-[709px] 2xl:h-[835px]"
+      className={heroFrame}
     >
-      {title.backdropPath && (
-        <Image
-          fill
-          src={tmdbImage("backdrop", title.backdropPath)}
-          alt=""
-          // On mobile the image is cropped to a tall box, so it is drawn wider than the screen.
-          sizes="(min-width: 768px) 90vw, 832px"
-          preload={first}
-          fetchPriority={first ? "high" : undefined}
-          className="-z-20 object-cover object-top"
-        />
-      )}
-      <div aria-hidden className="featured-fade absolute inset-0 -z-10" />
-      <div className="flex flex-col items-center px-6 pb-5 text-center md:px-20 md:pb-[104px] 2xl:px-[200px] 2xl:pb-[124px]">
-        <h2 className="text-section font-bold">{title.title}</h2>
-        <p className="mt-1 line-clamp-2 max-w-[960px] text-body text-grey-75 max-md:hidden 2xl:max-w-[1200px]">
-          {title.overview}
-        </p>
-        <div className="mt-5 w-full md:mt-6 md:w-auto 2xl:mt-[30px]">
-          <TitleActions title={title} trailerKey={title.trailerKey} />
-        </div>
-      </div>
+      <TitleHero title={title} as="h2" preload={first} className="md:pb-[104px] 2xl:pb-[124px]" />
     </li>
   );
 }

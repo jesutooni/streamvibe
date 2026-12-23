@@ -11,12 +11,29 @@ export interface SelectedPlan {
 /** Enough to draw a card without a request. */
 export type SavedTitle = Pick<MediaSummary, "type" | "id" | "title" | "posterPath">;
 
+/** A review written in this browser. It is never sent anywhere. */
+export interface LocalReview {
+  id: string;
+  /** From `titleKey`. */
+  title: string;
+  name: string;
+  /** Whole stars, 1 to 5. */
+  rating: number;
+  text: string;
+  /** YYYY-MM-DD */
+  date: string;
+}
+
+export const reviewLimits = { name: 40, text: 1000 };
+
 interface PersistedState {
   plan: SelectedPlan | null;
   /** Newest first. */
   watchlist: SavedTitle[];
   /** Keys from `titleKey`. */
   likes: string[];
+  /** Newest first, for every title. */
+  reviews: LocalReview[];
 }
 
 interface AppState extends PersistedState {
@@ -27,6 +44,8 @@ interface AppState extends PersistedState {
   cancelPlan: () => void;
   toggleWatchlist: (title: SavedTitle) => void;
   toggleLike: (title: Pick<SavedTitle, "type" | "id">) => void;
+  addReview: (review: Omit<LocalReview, "id" | "date">) => void;
+  deleteReview: (id: string) => void;
 }
 
 export const STORAGE_KEY = "streamvibe";
@@ -80,9 +99,24 @@ export function parseWatchlist(value: unknown): SavedTitle[] {
   });
 }
 
+function isTitleKey(value: unknown): value is string {
+  return typeof value === "string" && /^(movie|show):\d+$/.test(value);
+}
+
 function parseLikes(value: unknown): string[] {
+  return Array.isArray(value) ? value.filter(isTitleKey) : [];
+}
+
+export function parseReviews(value: unknown): LocalReview[] {
   if (!Array.isArray(value)) return [];
-  return value.filter((key): key is string => typeof key === "string" && /^(movie|show):\d+$/.test(key));
+  return value.flatMap((entry: unknown) => {
+    if (!isRecord(entry)) return [];
+    const { id, title, name, rating, text, date } = entry;
+    if (typeof id !== "string" || !isTitleKey(title) || typeof name !== "string" || typeof text !== "string") return [];
+    if (typeof rating !== "number" || ![1, 2, 3, 4, 5].includes(rating)) return [];
+    if (typeof date !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return [];
+    return { id, title, name: name.slice(0, reviewLimits.name), rating, text: text.slice(0, reviewLimits.text), date };
+  });
 }
 
 export const useAppStore = create<AppState>()(
@@ -91,6 +125,7 @@ export const useAppStore = create<AppState>()(
       plan: null,
       watchlist: [],
       likes: [],
+      reviews: [],
       billingPeriod: "monthly",
       setBillingPeriod: (billingPeriod) => set({ billingPeriod }),
       selectPlan: (plan) => set({ plan, billingPeriod: plan.period }),
@@ -106,12 +141,20 @@ export const useAppStore = create<AppState>()(
           const key = titleKey(title);
           return { likes: likes.includes(key) ? likes.filter((liked) => liked !== key) : [...likes, key] };
         }),
+      addReview: (review) =>
+        set(({ reviews }) => {
+          const now = new Date();
+          // Not randomUUID, which browsers only offer over HTTPS.
+          const id = `${now.getTime()}-${Math.random().toString(36).slice(2)}`;
+          return { reviews: [{ ...review, id, date: now.toISOString().slice(0, 10) }, ...reviews] };
+        }),
+      deleteReview: (id) => set(({ reviews }) => ({ reviews: reviews.filter((review) => review.id !== id) })),
     }),
     {
       name: STORAGE_KEY,
       version: 1,
       storage: createJSONStorage(() => safeStorage),
-      partialize: ({ plan, watchlist, likes }): PersistedState => ({ plan, watchlist, likes }),
+      partialize: ({ plan, watchlist, likes, reviews }): PersistedState => ({ plan, watchlist, likes, reviews }),
       // Nothing to convert yet. `merge` checks every field, whatever the version.
       migrate: (saved) => saved as PersistedState,
       merge: (saved, current) => {
@@ -122,6 +165,7 @@ export const useAppStore = create<AppState>()(
           plan,
           watchlist: parseWatchlist(data.watchlist),
           likes: parseLikes(data.likes),
+          reviews: parseReviews(data.reviews),
           billingPeriod: plan?.period ?? current.billingPeriod,
         };
       },

@@ -1,11 +1,20 @@
 import type {
   CardDetails,
+  CrewMember,
+  Episode,
   FeaturedTitle,
   Genre,
   MediaSummary,
   MediaType,
+  Review,
+  SeasonSummary,
+  TitleDetails,
   TmdbDetails,
   TmdbListItem,
+  TmdbPerson,
+  TmdbReview,
+  TmdbSeason,
+  TmdbTitle,
   TmdbVideo,
 } from "./types";
 
@@ -106,4 +115,93 @@ export function recentReleases(items: MediaSummary[], today: string, count: numb
     .filter(({ releaseDate }) => releaseDate !== null && releaseDate <= today)
     .sort((a, b) => b.releaseDate!.localeCompare(a.releaseDate!))
     .slice(0, count);
+}
+
+const MAX_CAST = 24;
+const MAX_REVIEWS = 10;
+const MAX_CREW = 2;
+
+function toCrewMember({ id, name, profile_path }: TmdbPerson): CrewMember {
+  return { id, name, profilePath: profile_path ?? null, origin: null };
+}
+
+/** Review sites accept Markdown and some HTML. The app shows plain text. */
+export function toPlainText(content: string) {
+  return content
+    .replace(/<[^>]*>/g, "")
+    .replace(/!?\[([^\]]*)\]\([^)]*\)/g, "$1")
+    .replace(/(\*\*|__)(.+?)\1/g, "$2")
+    .replace(/(^|[^\w*_])([*_])(?=\S)(.+?)\2(?![\w*_])/g, "$1$3")
+    .replace(/^[ \t]*(?:#+|>)[ \t]*/gm, "")
+    .replace(/\r\n?/g, "\n")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
+}
+
+export function toReview({ id, author, author_details, content, created_at }: TmdbReview): Review {
+  return {
+    id,
+    author: author || "Anonymous",
+    date: created_at?.slice(0, 10) || null,
+    rating: author_details?.rating ? author_details.rating / 2 : null,
+    text: toPlainText(content),
+  };
+}
+
+/** Season order, with specials last. Seasons with no episodes yet are left out. */
+export function toSeasons(seasons: NonNullable<TmdbTitle["seasons"]>): SeasonSummary[] {
+  const order = ({ number }: SeasonSummary) => number || Infinity;
+  return seasons
+    .filter(({ episode_count }) => episode_count > 0)
+    .map(({ season_number, episode_count }) => ({ number: season_number, episodeCount: episode_count }))
+    .sort((a, b) => (order(a) === order(b) ? 0 : order(a) - order(b)));
+}
+
+export function toEpisodes(season: TmdbSeason): Episode[] {
+  return (season.episodes ?? []).map((episode) => ({
+    id: episode.id,
+    number: episode.episode_number,
+    title: episode.name || `Episode ${episode.episode_number}`,
+    overview: episode.overview ?? "",
+    runtime: episode.runtime || null,
+    stillPath: episode.still_path ?? null,
+  }));
+}
+
+export function toTitleDetails(type: MediaType, title: TmdbTitle): TitleDetails {
+  const { cast = [], crew = [] } = title.credits ?? title.aggregate_credits ?? {};
+  const withJob = (wanted: string) =>
+    crew
+      .filter(({ job, jobs }) => job === wanted || jobs?.some((entry) => entry.job === wanted))
+      .sort((a, b) => (b.total_episode_count ?? 0) - (a.total_episode_count ?? 0))
+      .slice(0, MAX_CREW)
+      .map(toCrewMember);
+
+  return {
+    ...toMediaSummary(type, title),
+    overview: title.overview ?? "",
+    backdropPath: title.backdrop_path ?? null,
+    trailerKey: pickTrailer(title.videos?.results ?? []),
+    languages: (title.spoken_languages ?? [])
+      .map(({ english_name }) => english_name)
+      .filter((name) => name && name !== "No Language"),
+    genres: (title.genres ?? []).filter(({ name }) => !HIDDEN_GENRES.has(name)).map(({ id, name }) => ({ id, name })),
+    cast: cast.slice(0, MAX_CAST).map(({ id, name, profile_path, character, roles }) => ({
+      id,
+      name,
+      character: character || roles?.[0]?.character || null,
+      profilePath: profile_path ?? null,
+    })),
+    makers: type === "movie" ? withJob("Director") : (title.created_by ?? []).slice(0, MAX_CREW).map(toCrewMember),
+    composers: withJob("Original Music Composer"),
+    reviews: (title.reviews?.results ?? []).slice(0, MAX_REVIEWS).map(toReview),
+    seasons: toSeasons(title.seasons ?? []),
+  };
+}
+
+/** "Westminster, London, England, UK" becomes "Westminster, UK". */
+export function shortOrigin(placeOfBirth: string | null | undefined) {
+  const parts = (placeOfBirth ?? "").split(",").map((part) => part.trim()).filter(Boolean);
+  if (parts.length === 0) return null;
+  return parts.length > 2 ? `${parts[0]}, ${parts.at(-1)}` : parts.join(", ");
 }

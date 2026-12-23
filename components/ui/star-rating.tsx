@@ -1,5 +1,6 @@
 import { Star } from "lucide-react";
 import { cn } from "@/lib/cn";
+import { formatRating } from "@/lib/format";
 
 interface StarRatingProps {
   /** 0 to 5. Rounded to the nearest half star for display. */
@@ -15,7 +16,7 @@ export function StarRating({ value, className }: StarRatingProps) {
   return (
     <span
       role="img"
-      aria-label={`${rounded} out of 5 stars`}
+      aria-label={`${formatRating(value)} out of 5 stars`}
       className={cn("inline-flex gap-0.5 [--star:16px] 2xl:[--star:20px]", className)}
     >
       {STARS.map((index) => {

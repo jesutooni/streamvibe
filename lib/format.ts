@@ -33,3 +33,16 @@ export function formatSeasons(count: number) {
 export function formatPrice(amount: number) {
   return `$${amount.toFixed(2)}`;
 }
+
+/** One decimal at most: 4, 4.3. */
+export function formatRating(value: number) {
+  return String(Math.round(value * 10) / 10);
+}
+
+/** Cuts long text at a word. Returns null when it already fits. */
+export function excerpt(text: string, limit: number) {
+  if (text.length <= limit) return null;
+  const cut = text.slice(0, limit + 1);
+  const end = cut.search(/\s\S*$/);
+  return `${cut.slice(0, end > 0 ? end : limit).replace(/[\s,.;:]+$/, "")}…`;
+}

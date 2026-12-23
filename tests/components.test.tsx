@@ -11,9 +11,9 @@ import { plans } from "@/config/plans";
 import type { MediaSummary } from "@/lib/tmdb/types";
 
 describe("StarRating", () => {
-  it("rounds to half stars and describes the value", () => {
+  it("draws half stars and describes the exact value", () => {
     const { container } = render(<StarRating value={3.6} />);
-    expect(screen.getByRole("img", { name: "3.5 out of 5 stars" })).toBeInTheDocument();
+    expect(screen.getByRole("img", { name: "3.6 out of 5 stars" })).toBeInTheDocument();
     const fills = [...container.querySelectorAll("[data-fill]")].map((star) => star.getAttribute("data-fill"));
     expect(fills).toEqual(["1", "1", "1", "0.5", "0"]);
   });
