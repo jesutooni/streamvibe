@@ -4,18 +4,6 @@ A responsive streaming-service website with real movie and show data and a worki
 
 **Portfolio demo. Not a real streaming service.** Openly licensed films play in place of the real titles, and nothing can be bought.
 
-![Home page](docs/screenshots/home.jpg)
-
-| Browse | Movie |
-|---|---|
-| ![Browse page with a featured movie](docs/screenshots/browse.jpg) | ![Movie page for Inception](docs/screenshots/movie.jpg) |
-| **Search** | **Subscriptions** |
-| ![Search results for "dune"](docs/screenshots/search.jpg) | ![Three plans with prices in naira](docs/screenshots/subscriptions.jpg) |
-
-| Home | Browse | Support |
-|---|---|---|
-| ![Home page on a phone](docs/screenshots/home-mobile.jpg) | ![Browse page on a phone](docs/screenshots/browse-mobile.jpg) | ![Support page on a phone](docs/screenshots/support-mobile.jpg) |
-
 ## Features
 
 - Browse trending, new and top rated titles, genres and Top 10 lists
@@ -49,13 +37,6 @@ To publish it, set `TMDB_ACCESS_TOKEN` on your host. Outside Vercel, also set `S
 | `pnpm typecheck` | Route types, then TypeScript |
 | `pnpm test` | Unit tests |
 | `pnpm test:e2e` | Browser tests, using your installed Chrome. Stop `pnpm dev` first. |
-| `pnpm screenshots` | Retakes the images above from a running site |
-
-The screenshots contain TMDB images, which may not be kept for more than six months. They were last taken in December 2026.
-
-## How it works
-
-See the [architecture notes](docs/architecture.md).
 
 ## Credits
 
