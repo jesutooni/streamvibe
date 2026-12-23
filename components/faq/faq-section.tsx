@@ -13,7 +13,7 @@ export function FaqSection() {
         description="Got questions? We've got answers! Check out our FAQ section to find answers to the most common questions about StreamVibe."
         action={
           <Button asChild className="w-fit">
-            <Link href="/support">Ask a Question</Link>
+            <Link href="/support#contact">Ask a Question</Link>
           </Button>
         }
         className="mb-(--heading-gap)"

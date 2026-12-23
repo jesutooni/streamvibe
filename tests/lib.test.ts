@@ -16,7 +16,7 @@ describe("formatters", () => {
     expect(formatCount(20_345)).toBe("20.3K");
     expect(formatSeasons(1)).toBe("1 Season");
     expect(formatSeasons(4)).toBe("4 Seasons");
-    expect(formatPrice(99.9)).toBe("$99.90");
+    expect(formatPrice(12000)).toBe("₦12,000");
   });
 
   it("formats release dates and rejects invalid ones", () => {

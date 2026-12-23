@@ -49,7 +49,7 @@ describe("PlanCard", () => {
   it("shows the yearly price and reports the choice", async () => {
     const onSelect = vi.fn();
     render(<PlanCard plan={plans[0]} period="yearly" onSelect={onSelect} />);
-    expect(screen.getByText("$99.90")).toBeInTheDocument();
+    expect(screen.getByText("₦9,000")).toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: /Choose Plan/ }));
     expect(onSelect).toHaveBeenCalledWith(plans[0], "choose");
   });

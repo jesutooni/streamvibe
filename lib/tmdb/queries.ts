@@ -5,6 +5,7 @@ import { hasTmdbToken, tmdb } from "./client";
 import { fixtureDetails, fixtureEpisodes, fixtureFeatured, fixtureGenres, fixtureSearch, fixtureTitles } from "./fixtures";
 import {
   interleave,
+  interleavePosters,
   orderGenres,
   pickGenrePosters,
   pickTrailer,
@@ -65,6 +66,12 @@ export async function getTrending(type: MediaType): Promise<Result<MediaSummary[
   }
   cacheLife("hours");
   return success(response.data.results.map((item) => toMediaSummary(type, item)));
+}
+
+/** Posters for decoration. A failed request just means fewer of them. */
+export async function getWallPosters() {
+  const [movies, shows] = await Promise.all([getTrending("movie"), getTrending("show")]);
+  return interleavePosters(movies.ok ? movies.data : [], shows.ok ? shows.data : []);
 }
 
 /** Titles for the Browse hero, alternating movies and shows. */

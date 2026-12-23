@@ -30,8 +30,11 @@ export function formatSeasons(count: number) {
   return `${count} ${count === 1 ? "Season" : "Seasons"}`;
 }
 
+const wholeNumber = new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 });
+
+/** Naira, without kobo: ₦1,200. */
 export function formatPrice(amount: number) {
-  return `$${amount.toFixed(2)}`;
+  return `₦${wholeNumber.format(amount)}`;
 }
 
 /** One decimal at most: 4, 4.3. */

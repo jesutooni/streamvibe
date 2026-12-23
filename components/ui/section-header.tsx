@@ -7,11 +7,21 @@ interface SectionHeaderProps {
   description?: ReactNode;
   action?: ReactNode;
   as?: "h1" | "h2" | "h3";
+  /** `page` is the larger heading size. */
+  size?: "section" | "page";
   id?: string;
   className?: string;
 }
 
-export function SectionHeader({ title, description, action, as: Heading = "h2", id, className }: SectionHeaderProps) {
+export function SectionHeader({
+  title,
+  description,
+  action,
+  as: Heading = "h2",
+  size = "section",
+  id,
+  className,
+}: SectionHeaderProps) {
   return (
     <div
       className={cn(
@@ -21,7 +31,7 @@ export function SectionHeader({ title, description, action, as: Heading = "h2", 
       )}
     >
       <div className="max-w-[1120px]">
-        <Heading id={id} className="text-section font-bold">
+        <Heading id={id} className={cn("font-bold", size === "page" ? "text-page" : "text-section")}>
           {title}
         </Heading>
         {description && <p className="mt-2 text-body text-grey-60 2xl:mt-3.5">{description}</p>}

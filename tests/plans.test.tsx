@@ -71,7 +71,7 @@ describe("PlansSection", () => {
     await user.click(screen.getByRole("button", { name: "Choose Plan, Standard Plan" }));
     const dialog = screen.getByRole("dialog", { name: "Choose the Standard Plan?" });
     expect(dialog).toHaveAccessibleDescription("Demo only. You won't be charged.");
-    expect(within(dialog).getByText("$129.90/year")).toBeInTheDocument();
+    expect(within(dialog).getByText("₦12,000/year")).toBeInTheDocument();
     expect(useAppStore.getState().plan).toBeNull();
 
     await user.click(within(dialog).getByRole("button", { name: "Confirm Plan" }));

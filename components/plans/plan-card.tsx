@@ -11,14 +11,15 @@ interface PlanCardProps {
   period: BillingPeriod;
   /** Billing period of the saved choice, if it is this plan. */
   current?: BillingPeriod;
+  headingLevel?: "h2" | "h3";
   onSelect: (plan: Plan, intent: PlanIntent) => void;
 }
 
-export function PlanCard({ plan, period, current, onSelect }: PlanCardProps) {
+export function PlanCard({ plan, period, current, headingLevel: Heading = "h3", onSelect }: PlanCardProps) {
   return (
     <article className="flex h-full flex-col rounded-panel border border-black-15 bg-black-10 p-6 xl:p-10 2xl:p-[50px]">
       <div className="flex items-center justify-between gap-3">
-        <h3 className="text-card font-semibold">{plan.name}</h3>
+        <Heading className="text-card font-semibold">{plan.name}</Heading>
         {current && (
           <span className="rounded-full bg-red-45 px-3 py-1 text-xs font-semibold whitespace-nowrap">
             Current plan{current !== period && ` (${current})`}

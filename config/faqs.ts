@@ -1,3 +1,8 @@
+import { formatPrice } from "@/lib/format";
+import { plans } from "./plans";
+
+const monthly = plans.map(({ price }) => price.monthly);
+
 export interface Faq {
   question: string;
   answer: string;
@@ -12,7 +17,7 @@ export const faqs: Faq[] = [
   {
     question: "How much does StreamVibe cost?",
     answer:
-      "Plans are listed from $9.99 to $14.99 a month. They are part of the demo, so choosing one never charges you.",
+      `Plans are listed from ${formatPrice(Math.min(...monthly))} to ${formatPrice(Math.max(...monthly))} a month. They are part of the demo, so choosing one never charges you.`,
   },
   {
     question: "What content is available on StreamVibe?",

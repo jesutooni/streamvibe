@@ -85,6 +85,7 @@ export function PlansSection({ id, headingLevel }: PlansSectionProps) {
                   plan={plan}
                   period={value}
                   current={selected?.id === plan.id ? selected.period : undefined}
+                  headingLevel={headingLevel === "h1" ? "h2" : "h3"}
                   onSelect={openDialog}
                 />
               </div>
