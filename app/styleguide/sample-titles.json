@@ -1,0 +1,102 @@
+{
+  "movies": [
+    {
+      "id": 1,
+      "title": "The Long Tide",
+      "posterPath": "",
+      "releaseDate": "2024-01-14",
+      "voteCount": 500,
+      "voteAverage": 8
+    },
+    {
+      "id": 2,
+      "title": "Copper Sky",
+      "posterPath": "",
+      "releaseDate": "2024-01-14",
+      "voteCount": 1000,
+      "voteAverage": 8
+    },
+    {
+      "id": 3,
+      "title": "Nine Quiet Rooms",
+      "posterPath": "",
+      "releaseDate": "2024-01-14",
+      "voteCount": 1500,
+      "voteAverage": 8
+    },
+    {
+      "id": 4,
+      "title": "Harbour Lights",
+      "posterPath": "",
+      "releaseDate": "2024-01-14",
+      "voteCount": 2000,
+      "voteAverage": 8
+    },
+    {
+      "id": 5,
+      "title": "Paper Lanterns",
+      "posterPath": "",
+      "releaseDate": "2024-01-14",
+      "voteCount": 2500,
+      "voteAverage": 8
+    },
+    {
+      "id": 6,
+      "title": "Glasshouse",
+      "posterPath": "",
+      "releaseDate": "2024-01-14",
+      "voteCount": 3000,
+      "voteAverage": 8
+    }
+  ],
+  "shows": [
+    {
+      "id": 1,
+      "title": "Northline",
+      "posterPath": "",
+      "releaseDate": "2024-01-14",
+      "voteCount": 500,
+      "voteAverage": 8
+    },
+    {
+      "id": 2,
+      "title": "The Archive",
+      "posterPath": "",
+      "releaseDate": "2024-01-14",
+      "voteCount": 1000,
+      "voteAverage": 8
+    },
+    {
+      "id": 3,
+      "title": "Signal Hill",
+      "posterPath": "",
+      "releaseDate": "2024-01-14",
+      "voteCount": 1500,
+      "voteAverage": 8
+    },
+    {
+      "id": 4,
+      "title": "Low Country",
+      "posterPath": "",
+      "releaseDate": "2024-01-14",
+      "voteCount": 2000,
+      "voteAverage": 8
+    },
+    {
+      "id": 5,
+      "title": "Red Clay",
+      "posterPath": "",
+      "releaseDate": "2024-01-14",
+      "voteCount": 2500,
+      "voteAverage": 8
+    },
+    {
+      "id": 6,
+      "title": "Undertow",
+      "posterPath": "",
+      "releaseDate": "2024-01-14",
+      "voteCount": 3000,
+      "voteAverage": 8
+    }
+  ]
+}

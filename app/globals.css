@@ -1,0 +1,231 @@
+@import "tailwindcss";
+
+@custom-variant hoverable (@media (hover: hover) and (pointer: fine));
+
+/* `static` emits every token, including ones no utility uses yet. */
+@theme static {
+  --color-*: initial;
+  --color-white: #ffffff;
+  --color-black: #000000;
+
+  --color-red-45: #e50000;
+  --color-red-50: #ff0000;
+  --color-red-55: #ff1a1a;
+  --color-red-60: #ff3333;
+  --color-red-80: #ff9999;
+  --color-red-90: #ffcccc;
+  --color-red-95: #ffe5e5;
+  --color-red-99: #fffafa;
+
+  --color-black-06: #0f0f0f;
+  --color-black-08: #141414;
+  --color-black-10: #1a1a1a;
+  --color-black-12: #1f1f1f;
+  --color-black-15: #262626;
+  --color-black-20: #333333;
+  --color-black-25: #404040;
+  --color-black-30: #4d4d4d;
+
+  --color-grey-60: #999999;
+  --color-grey-65: #a6a6a6;
+  --color-grey-70: #b3b3b3;
+  --color-grey-75: #bfbfbf;
+  --color-grey-90: #e4e4e7;
+  --color-grey-95: #f1f1f3;
+  --color-grey-97: #f7f7f8;
+  --color-grey-99: #fcfcfd;
+
+  /* red-55 with white text is 3.9:1, below AA. Hover darkens red-45 instead. */
+  --color-primary-hover: #c90000;
+
+  --breakpoint-xl: 90rem; /* 1440 */
+  --breakpoint-2xl: 120rem; /* 1920 */
+
+  --radius-panel: 12px;
+  --radius-poster: 10px;
+  --radius-control: 8px;
+
+  --default-transition-duration: 200ms;
+}
+
+@theme inline {
+  --font-sans: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
+  --text-hero: var(--fs-hero);
+  --text-page: var(--fs-page);
+  --text-section: var(--fs-section);
+  --text-card: var(--fs-card);
+  --text-question: var(--fs-question);
+  --text-small-heading: var(--fs-small-heading);
+  --text-body: var(--fs-body);
+  --text-label: var(--fs-label);
+}
+
+/*
+ * Fluid scale. Each value interpolates between the designed widths:
+ * 390 to 1440 by default, then 1440 to 1920 in the media query.
+ */
+:root {
+  color-scheme: dark;
+
+  --fs-hero: clamp(1.75rem, 1.286rem + 1.905vw, 3rem);
+  --fs-page: clamp(1.5rem, 1.175rem + 1.333vw, 2.375rem);
+  --fs-section: clamp(1.5rem, 1.407rem + 0.381vw, 1.75rem);
+  --fs-card: clamp(1.125rem, 1.079rem + 0.19vw, 1.25rem);
+  --fs-question: clamp(1.125rem, 1.079rem + 0.19vw, 1.25rem);
+  --fs-small-heading: clamp(1rem, 0.954rem + 0.19vw, 1.125rem);
+  --fs-body: clamp(0.875rem, 0.829rem + 0.19vw, 1rem);
+  --fs-label: 0.875rem;
+
+  --gutter: 16px;
+  --section-gap: clamp(80px, 65.1px + 3.81vw, 120px);
+  --heading-gap: clamp(40px, 32.6px + 1.905vw, 60px);
+  --nav-height: 102px;
+}
+
+@media (min-width: 48rem) {
+  :root {
+    --gutter: 40px;
+  }
+}
+
+@media (min-width: 64rem) {
+  :root {
+    --gutter: 56px;
+    --nav-height: 98px;
+  }
+}
+
+@media (min-width: 90rem) {
+  :root {
+    --fs-hero: clamp(3rem, 1.125rem + 2.083vw, 3.625rem);
+    --fs-page: clamp(2.375rem, 0.5rem + 2.083vw, 3rem);
+    --fs-section: clamp(1.75rem, -0.125rem + 2.083vw, 2.375rem);
+    --fs-card: clamp(1.25rem, 0.5rem + 0.833vw, 1.5rem);
+    --fs-question: clamp(1.25rem, 0.875rem + 0.417vw, 1.375rem);
+    --fs-small-heading: clamp(1.125rem, 0.75rem + 0.417vw, 1.25rem);
+    --fs-body: clamp(1rem, 0.625rem + 0.417vw, 1.125rem);
+    --fs-label: clamp(0.875rem, 0.125rem + 0.833vw, 1.125rem);
+
+    --gutter: clamp(80px, -166px + 17.083vw, 162px);
+    --section-gap: clamp(120px, 30px + 6.25vw, 150px);
+    --heading-gap: clamp(60px, 4.167vw, 80px);
+  }
+}
+
+@media (min-width: 120rem) {
+  :root {
+    --nav-height: 120px;
+  }
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 2rem;
+  }
+
+  body {
+    background: var(--color-black-08);
+    color: var(--color-white);
+    line-height: 1.5;
+  }
+
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-white);
+    outline-offset: 3px;
+  }
+
+  [id] {
+    scroll-margin-top: 2rem;
+  }
+}
+
+@utility container-page {
+  width: min(100% - 2 * var(--gutter), 1596px);
+  margin-inline: auto;
+}
+
+@utility faq-divider {
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--color-red-45) 30%,
+    transparent
+  );
+}
+
+@utility device-glow {
+  background:
+    linear-gradient(222deg, rgb(229 0 0 / 0.08), rgb(229 0 0 / 0) 42%),
+    var(--color-black-06);
+}
+
+@utility cta-overlay {
+  background: linear-gradient(
+    180deg,
+    rgb(20 12 12 / 0.94) 15%,
+    rgb(35 8 8 / 0.82) 55%,
+    rgb(110 5 5 / 0.35)
+  );
+  @media (min-width: 48rem) {
+    background: linear-gradient(
+      90deg,
+      var(--color-black-06) 8%,
+      rgb(22 13 13 / 0.9) 50%,
+      rgb(120 0 0 / 0.4)
+    );
+  }
+}
+
+@utility animate-overlay {
+  &[data-state="open"] {
+    animation: fade-in 200ms ease-out;
+  }
+  &[data-state="closed"] {
+    animation: fade-in 150ms ease-in reverse;
+  }
+}
+
+@utility animate-accordion {
+  overflow: hidden;
+  &[data-state="open"] {
+    animation: accordion-open 200ms ease-out;
+  }
+  &[data-state="closed"] {
+    animation: accordion-open 200ms ease-out reverse;
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes accordion-open {
+  from {
+    height: 0;
+  }
+  to {
+    height: var(--radix-accordion-content-height);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  ::before,
+  ::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+  }
+}

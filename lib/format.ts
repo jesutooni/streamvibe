@@ -1,0 +1,35 @@
+export function formatRuntime(minutes: number) {
+  const hours = Math.floor(minutes / 60);
+  const rest = minutes % 60;
+  if (hours === 0) return `${rest}min`;
+  return rest === 0 ? `${hours}h` : `${hours}h ${rest}min`;
+}
+
+const compact = new Intl.NumberFormat("en-US", {
+  notation: "compact",
+  maximumFractionDigits: 1,
+});
+
+export function formatCount(value: number) {
+  return compact.format(value);
+}
+
+/** Formats a TMDB `YYYY-MM-DD` date without shifting it across time zones. */
+export function formatReleaseDate(isoDate: string) {
+  const date = new Date(`${isoDate}T00:00:00Z`);
+  if (Number.isNaN(date.getTime())) return null;
+  return new Intl.DateTimeFormat("en-GB", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    timeZone: "UTC",
+  }).format(date);
+}
+
+export function formatSeasons(count: number) {
+  return `${count} ${count === 1 ? "Season" : "Seasons"}`;
+}
+
+export function formatPrice(amount: number) {
+  return `$${amount.toFixed(2)}`;
+}
