@@ -1,8 +1,8 @@
 import "server-only";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { backdropImages, openGraphBase } from "@/lib/metadata";
 import { MAX_ID, parseInteger } from "@/lib/params";
-import imageLoader, { tmdbImage } from "@/lib/tmdb/image";
 import { getTitle, getTrending } from "@/lib/tmdb/queries";
 import type { MediaType } from "@/lib/tmdb/types";
 
@@ -29,18 +29,18 @@ export async function popularTitleParams(type: MediaType) {
 export async function titleMetadata(type: MediaType, rawId: string): Promise<Metadata> {
   const result = await resolveTitle(type, rawId);
   if (!result.ok) return { title: type === "movie" ? "Movie" : "Show" };
-  const { title, overview, releaseDate, backdropPath } = result.data;
+  const { id, title, overview, releaseDate, backdropPath } = result.data;
   const description = overview || undefined;
   return {
     title: releaseDate ? `${title} (${releaseDate.slice(0, 4)})` : title,
     description,
+    alternates: { canonical: `/${type}/${id}` },
     openGraph: {
+      ...openGraphBase,
       title,
       description,
       type: type === "movie" ? "video.movie" : "video.tv_show",
-      images: backdropPath
-        ? [{ url: imageLoader({ src: tmdbImage("backdrop", backdropPath), width: 1280 }), width: 1280, height: 720 }]
-        : undefined,
+      images: backdropImages(backdropPath),
     },
   };
 }

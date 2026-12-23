@@ -25,8 +25,9 @@ export function TitleHero({ title, as: Heading, preload, className }: TitleHeroP
           fill
           src={tmdbImage("backdrop", title.backdropPath)}
           alt=""
-          // On mobile the image is cropped to a tall box, so it is drawn wider than the screen.
-          sizes="(min-width: 768px) 90vw, 832px"
+          // On mobile the image is cropped to a tall box and drawn 832px wide. Asking for
+          // about half that is enough behind the fade, and halves the download.
+          sizes="(min-width: 768px) 90vw, 440px"
           preload={preload}
           fetchPriority={preload ? "high" : undefined}
           className="-z-20 object-cover object-top"

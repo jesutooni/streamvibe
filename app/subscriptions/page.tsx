@@ -7,6 +7,7 @@ import { getWallPosters } from "@/lib/tmdb/queries";
 export const metadata: Metadata = {
   title: "Subscriptions",
   description: "Compare the Basic, Standard and Premium plans. Demo only, with no payments.",
+  alternates: { canonical: "/subscriptions" },
 };
 
 export default async function SubscriptionsPage() {

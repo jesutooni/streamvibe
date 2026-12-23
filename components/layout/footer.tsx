@@ -4,6 +4,8 @@ import { footerColumns, legalLinks, socialLinks } from "@/config/nav";
 import { site } from "@/config/site";
 
 const linkStyle = "transition-colors hoverable:hover:text-white";
+/** Fingers need more room than the design's spacing gives. */
+const touchStyle = "pointer-coarse:inline-flex pointer-coarse:min-h-11 pointer-coarse:min-w-11 pointer-coarse:items-center";
 
 function Credit({ name, url }: { name: string; url?: string }) {
   if (!url) return name;
@@ -25,7 +27,7 @@ export function Footer() {
               <ul className="mt-2 text-body text-grey-60 xl:mt-3.5">
                 {column.links.map((link) => (
                   <li key={link.label}>
-                    <Link href={link.href} className={`inline-block py-1 xl:py-[5px] ${linkStyle}`}>
+                    <Link href={link.href} className={`inline-block py-1 xl:py-[5px] ${touchStyle} ${linkStyle}`}>
                       {link.label}
                     </Link>
                   </li>
@@ -62,7 +64,7 @@ export function Footer() {
                   key={link.label}
                   className="border-black-15 not-first:ml-4 not-first:border-l not-first:pl-4"
                 >
-                  <Link href={link.href} className={`inline-block py-1 ${linkStyle}`}>
+                  <Link href={link.href} className={`inline-block py-1 ${touchStyle} ${linkStyle}`}>
                     {link.label}
                   </Link>
                 </li>

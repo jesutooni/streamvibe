@@ -17,7 +17,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const resolved = await resolveGenre(await params);
   if (!resolved.ok) return { title: "Genre" };
   const { type, genre } = resolved.data;
-  return { title: `${genre.name} ${typeLabel[type]}` };
+  const name = `${genre.name} ${typeLabel[type]}`;
+  return {
+    title: name,
+    description: `Popular ${name} right now, with ratings, cast and trailers.`,
+    alternates: { canonical: `/browse/${type}/${genre.id}` },
+  };
 }
 
 export default async function GenrePage({ params }: Props) {

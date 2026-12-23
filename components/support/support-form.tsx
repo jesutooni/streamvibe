@@ -207,14 +207,19 @@ export function SupportForm() {
                   <input
                     {...control("terms")}
                     type="checkbox"
-                    className="peer size-full cursor-pointer appearance-none rounded-[4px] border border-black-30 bg-black-08 checked:border-red-45 checked:bg-red-45 aria-invalid:border-red-60"
+                    // Unseen and larger than the box drawn below it, to be easier to tap.
+                    className="peer absolute -top-2.5 -left-2.5 z-10 size-11 cursor-pointer opacity-0 2xl:size-12"
+                  />
+                  <span
+                    aria-hidden
+                    className="size-full rounded-[4px] border border-black-30 bg-black-08 outline-offset-3 outline-white peer-checked:border-red-45 peer-checked:bg-red-45 peer-focus-visible:outline-2 peer-aria-invalid:border-red-60"
                   />
                   <Check
                     aria-hidden
                     className="pointer-events-none absolute inset-0 m-auto hidden size-4 stroke-3 peer-checked:block"
                   />
                 </span>
-                <label htmlFor={`${id}-terms`} className="cursor-pointer py-1 text-base text-grey-60 2xl:text-lg">
+                <label htmlFor={`${id}-terms`} className="cursor-pointer py-1 text-base text-grey-60 pointer-coarse:py-2.5 2xl:text-lg">
                   I agree with{" "}
                   <Link href={DEMO_PAGE} className="underline underline-offset-4 hoverable:hover:text-white">
                     Terms of Use

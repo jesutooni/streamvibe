@@ -7,13 +7,18 @@ import { SampleDataNotice } from "@/components/layout/sample-data-notice";
 import { StoreHydration } from "@/components/layout/store-hydration";
 import { Toaster } from "@/components/ui/toaster";
 import { site } from "@/config/site";
+import { siteUrl } from "@/config/site-url";
+import { openGraphBase } from "@/lib/metadata";
 import "./globals.css";
 
 const manrope = Manrope({ variable: "--font-manrope", subsets: ["latin"] });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(siteUrl),
   title: { default: site.name, template: `%s | ${site.name}` },
   description: site.description,
+  openGraph: openGraphBase,
+  twitter: { card: "summary_large_image" },
 };
 
 export const viewport: Viewport = { themeColor: "#141414" };

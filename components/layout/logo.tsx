@@ -2,8 +2,9 @@ import Link from "next/link";
 import { cn } from "@/lib/cn";
 
 export function Logo({ className }: { className?: string }) {
+  // The invisible edge makes a larger touch target.
   return (
-    <Link href="/" aria-label="StreamVibe home" className={cn("inline-block w-fit rounded-control", className)}>
+    <Link href="/" aria-label="StreamVibe home" className={cn("relative inline-block w-fit rounded-control after:absolute after:inset-x-0 after:-inset-y-[5px]", className)}>
       {/* eslint-disable-next-line @next/next/no-img-element -- a static SVG needs no optimisation */}
       <img
         src="/brand/logo.svg"

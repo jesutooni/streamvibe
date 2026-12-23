@@ -8,6 +8,7 @@ import { getWallPosters } from "@/lib/tmdb/queries";
 export const metadata: Metadata = {
   title: "Support",
   description: "Answers to common questions about StreamVibe, and an example contact form.",
+  alternates: { canonical: "/support" },
 };
 
 export default async function SupportPage() {

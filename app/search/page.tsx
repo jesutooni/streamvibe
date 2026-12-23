@@ -10,7 +10,7 @@ import {
 import { parseQuery } from "@/lib/params";
 import { isSearchFilter, type SearchFilter } from "@/lib/tmdb/types";
 
-export const metadata: Metadata = { title: "Search", robots: { index: false } };
+export const metadata: Metadata = { title: "Search", description: "Search movies and shows by name.", robots: { index: false } };
 
 type SearchParams = PageProps<"/search">["searchParams"];
 
@@ -42,7 +42,8 @@ async function SearchContent({ searchParams }: { searchParams: SearchParams }) {
 
 export default function SearchPage({ searchParams }: PageProps<"/search">) {
   return (
-    <div className="container-page pt-[calc(var(--nav-height)+30px)] xl:pt-[calc(var(--nav-height)+40px)]">
+    // A full screen tall from the start, so the footer doesn't jump when results arrive.
+    <div className="container-page min-h-dvh pt-[calc(var(--nav-height)+30px)] xl:pt-[calc(var(--nav-height)+40px)]">
       <h1 className="mb-6 text-page font-bold">Search</h1>
       <div className="space-y-6 xl:space-y-8">
         {/* The search text isn't known while prerendering. */}

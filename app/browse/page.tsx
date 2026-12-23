@@ -7,13 +7,22 @@ import { MediaSection } from "@/components/browse/media-section";
 import { MyList } from "@/components/browse/my-list";
 import { CtaBanner } from "@/components/marketing/cta-banner";
 import { ErrorState } from "@/components/ui/state-message";
+import { backdropImages, openGraphBase } from "@/lib/metadata";
 import { interleavePosters } from "@/lib/tmdb/mappers";
 import { getFeatured, getTrending } from "@/lib/tmdb/queries";
 
-export const metadata: Metadata = {
-  title: "Movies & Shows",
-  description: "Browse trending, new and top rated movies and shows by genre.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const featured = await getFeatured();
+  return {
+    title: "Movies & Shows",
+    description: "Browse trending, new and top rated movies and shows by genre.",
+    alternates: { canonical: "/browse" },
+    openGraph: {
+      ...openGraphBase,
+      images: backdropImages(featured.ok ? featured.data[0]?.backdropPath : null),
+    },
+  };
+}
 
 export default async function BrowsePage() {
   const [featured, movies, shows] = await Promise.all([
